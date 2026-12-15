@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/poc/">
+    <Project Path="poc/DeskReminder.Poc/DeskReminder.Poc.csproj" />
+  </Folder>
+</Solution>
