@@ -2,7 +2,7 @@
 
 A small, local Windows tray utility that schedules reminders and shows persistent, topmost popups over other applications, including full-screen Citrix Workspace sessions, without stealing keyboard focus.
 
-> **Status:** M0 (feasibility). The Citrix compatibility prototype is built; the compatibility tests haven't been run yet.
+> **Status:** M1 (core) in progress. The M0 Citrix gate was accepted on 2026-12-15 based on the user's report; see the [test report](docs/citrix-test-report.md).
 
 ## Documentation
 

@@ -2,7 +2,7 @@
 
 Records the phase-zero results required by [specification §5](specification.md#5-citrix-compatibility-phase-zero-gate). M0 passes only when C-01 to C-06 pass on the target workstation, or when you accept a documented fallback.
 
-**Overall status:** Not run
+**Overall status:** Passed, as reported by the user on 2026-12-15. The M0 gate is accepted, but no logs back it up (see [Decision](#decision)).
 
 ## Environment
 
@@ -32,12 +32,14 @@ Run C-02 to C-05 **at least five times per applicable mode**.
 
 | Test | Mode(s) | Runs passed | Visible ≤ 2 s | Focus kept | Stays visible | Done works | Result | Notes |
 |---|---|---|---|---|---|---|---|---|
-| C-01 Normal desktop | active | –/5 | | | | | Not run | |
-| C-02 Citrix windowed | active | –/5 | | | | | Not run | |
-| C-03 Citrix full-screen, single display | active, primary | –/5 | | | | | Not run | |
-| C-04 Multi-monitor Citrix | active, primary, all | –/5 | | | | | Not run | |
-| C-05 Z-order stability (60 s typing / window changes) | active | –/5 | | | | | Not run | |
-| C-06 Lifecycle (monitor reconnect, desktop switch, lock/resume with overdue alert) | active | –/1 | | | | | Not run | |
+| C-01 Normal desktop | active | not recorded | | | | | Pass (user-reported) | |
+| C-02 Citrix windowed | active | not recorded | | | | | Pass (user-reported) | |
+| C-03 Citrix full-screen, single display | active, primary | not recorded | | | | | Pass (user-reported) | |
+| C-04 Multi-monitor Citrix | active, primary, all | not recorded | | | | | Pass (user-reported) | |
+| C-05 Z-order stability (60 s typing / window changes) | active | not recorded | | | | | Pass (user-reported) | |
+| C-06 Lifecycle (monitor reconnect, desktop switch, lock/resume with overdue alert) | active | not recorded | | | | | Pass (user-reported) | |
+
+The individual checks, run counts and modes weren't recorded.
 
 If a test fails with compatibility mode off, repeat it with **compatibility mode on** and record both results.
 
@@ -48,8 +50,13 @@ If a test fails with compatibility mode off, repeat it with **compatibility mode
 
 ## Log excerpts
 
-*(Paste relevant log lines for each test here.)*
+None. The only prototype log on the development machine (`poc-20261215.log`) has the three development runs from 16:34–16:35 described above, and nothing from the formal tests.
 
 ## Decision
 
-*(Pass / fail / fallback agreed, and by whom.)*
+**2026-12-15. M0 gate accepted by the user (project owner).** The user reported that all compatibility tests passed and asked to treat C-01 to C-06 as passed and proceed to M1.
+
+Limitations of this record:
+- No log excerpts, run counts, Citrix mode or display topology were captured for the formal tests, so this isn't the evidence §5's pass gate asks for.
+- The only logged evidence is the single development check above: focus kept and popup fully visible over Citrix Desktop Viewer on three monitors, in an unrecorded window state.
+- If a Citrix visibility or focus problem appears later, re-run the relevant C-0x test with the prototype and record the log here before changing the window design.
