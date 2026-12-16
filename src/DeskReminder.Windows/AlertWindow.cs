@@ -118,6 +118,12 @@ internal sealed class AlertWindow : Form
         if (IsHandleCreated) Native.BringToTopNoActivate(Handle);
     }
 
+    /// <summary>Raises the popup back to the top of the topmost band without activating it.</summary>
+    public void KeepOnTop()
+    {
+        if (IsHandleCreated && Visible && !IsDisposed) Native.BringToTopNoActivate(Handle);
+    }
+
     public void CloseProgrammatically()
     {
         _closingAllowed = true;

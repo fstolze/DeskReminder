@@ -14,6 +14,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
   - Schedules: once at a date and time, once after a countdown, every day, or on selected days of the week, chosen with a row of day checkboxes (for example Monday, Wednesday and Friday). The editor shows the next time before you save.
 - **Popups.**
   - Stay on top of other windows, including full-screen Citrix, without taking keyboard focus.
+  - Come back on top whenever another app comes to the front, for example after the Citrix Desktop Viewer menu is used.
   - Stay until each reminder is snoozed (5, 10, 15, 30 or 60 minutes) or done. Closing the window doesn't dismiss reminders.
   - Several due reminders share one popup.
   - Can appear on the active window's monitor, the primary monitor, or all monitors.

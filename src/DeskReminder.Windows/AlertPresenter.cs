@@ -10,6 +10,7 @@ namespace DeskReminder.Windows;
 internal sealed class AlertPresenter(Icon icon, Action<string> reportProblem) : IAlertSink, IDisposable
 {
     private readonly List<AlertWindow> _windows = [];
+    private ForegroundWatcher? _foreground;
     private ReminderService? _service;
     private IReadOnlyList<AlertItem> _current = [];
     private MonitorMode _windowsMode;
@@ -32,6 +33,8 @@ internal sealed class AlertPresenter(Icon icon, Action<string> reportProblem) : 
             _windowsMode = settings.MonitorMode;
             foreach (var screen in MonitorSelector.Resolve(settings.MonitorMode))
                 _windows.Add(CreateWindow(screen, settings));
+            // Put popups back on top whenever another app comes to the front (e.g. after the Citrix Desktop Viewer menu).
+            _foreground ??= new ForegroundWatcher(() => { foreach (var w in _windows) w.KeepOnTop(); });
         }
 
         var hasNew = alerts.Any(a => !previousKeys.Contains(a.Key));
@@ -68,6 +71,8 @@ internal sealed class AlertPresenter(Icon icon, Action<string> reportProblem) : 
 
     private void CloseAll()
     {
+        _foreground?.Dispose();
+        _foreground = null;
         foreach (var w in _windows) w.CloseProgrammatically();
         _windows.Clear();
     }

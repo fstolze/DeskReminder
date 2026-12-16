@@ -17,6 +17,7 @@ DeskReminder 0.1.0. Read this before relying on DeskReminder for anything import
   - the Windows secure desktop (UAC prompts, Ctrl+Alt+Del, the lock screen)
   - software that deliberately raises its own windows
 - **Citrix:** compatibility with full-screen Citrix Workspace has been checked on one setup only, with an early prototype. Other Citrix versions, settings or display layouts may behave differently, so use **Test popup** in Settings to check your own setup. If popups get hidden, turn on **Re-assert the on-top position** in Settings.
+  - **Citrix Desktop Viewer menu:** opening the Desktop Viewer's own menu in a full-screen session hides popups. Working inside the session doesn't. DeskReminder puts popups back on top whenever another app comes to the front, so they reappear once the menu is used. While the menu is open, a popup may cover it.
 - **Focus:** popups don't take keyboard focus when they appear. Once you click a popup, it has focus like any other window.
 - **Monitors:** when monitors are connected, disconnected or rearranged while a popup is showing, DeskReminder moves the popup to a remaining monitor. Unusual display changes may still leave a popup in an odd position; dragging it works as usual.
 
