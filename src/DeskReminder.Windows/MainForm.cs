@@ -114,7 +114,7 @@ internal sealed class MainForm : Form
         var active = items.Count(u => u.ActiveOccurrence is not null);
         _status.Text = $"{items.Count} reminder{(items.Count == 1 ? "" : "s")}" +
                        (active > 0 ? $" · {active} alert{(active == 1 ? "" : "s")} open" : "") +
-                       $" · Data: {JsonStateRepository.DefaultDirectory}";
+                       $" · Data: {_app.Options.DataDirectory}";
         UpdateButtons();
     }
 

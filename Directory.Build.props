@@ -5,6 +5,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <Deterministic>true</Deterministic>
+    <Authors>Frank Stolze</Authors>
+    <Copyright>Copyright (c) 2026 Frank Stolze. MIT License.</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- Pin resolved NuGet versions; CI restores with locked mode. -->
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>

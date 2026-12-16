@@ -175,6 +175,19 @@ public sealed class JsonStateRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void File_with_utf8_byte_order_mark_loads()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, JsonStateRepository.StateFileName);
+        File.WriteAllText(path, JsonStateRepository.Serialize(SampleState("Bom")), new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+        Assert.Equal(0xEF, File.ReadAllBytes(path)[0]);
+
+        var result = NewRepo().Load();
+        Assert.Equal(LoadStatus.Loaded, result.Status);
+        Assert.Contains(result.Document.Reminders, r => r.Title == "Bom");
+    }
+
+    [Fact]
     public void Missing_primary_with_valid_backup_recovers()
     {
         var repo = NewRepo();

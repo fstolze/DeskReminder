@@ -15,7 +15,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly Icon _icon = AppIcon.Create();
     private readonly NotifyIcon _tray = new();
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
-    private readonly DiagnosticLog _diagnostics = new(DiagnosticLog.DefaultDirectory);
+    private readonly DiagnosticLog _diagnostics;
     private readonly AlertPresenter _presenter;
     private readonly ReminderService _service;
     private readonly RegisteredWaitHandle? _activationWait;
@@ -23,18 +23,20 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private SettingsForm? _settings;
     private bool _disposed;
 
-    public TrayApplicationContext(bool startHidden, EventWaitHandle activate)
+    public TrayApplicationContext(AppOptions options, EventWaitHandle activate)
     {
+        Options = options ?? throw new ArgumentNullException(nameof(options));
         _invoker.CreateControl();
         _ = _invoker.Handle; // marshal target for events raised on other threads
 
+        _diagnostics = new DiagnosticLog(Path.Combine(options.DataDirectory, "logs"));
         _presenter = new AlertPresenter(_icon, ShowProblem);
-        var repository = new JsonStateRepository(JsonStateRepository.DefaultDirectory);
+        var repository = new JsonStateRepository(options.DataDirectory);
         _service = new ReminderService(repository, TimeProvider.System, _presenter, _diagnostics);
         _presenter.Attach(_service);
 
-        _diagnostics.Write("app.start", $"version={Application.ProductVersion}");
         var load = _service.Start();
+        _diagnostics.Write("app.start", $"version={Application.ProductVersion} isolated={options.IsolatedDataDirectory}");
         if (load.Status == LoadStatus.Failed)
         {
             var open = MessageBox.Show(
@@ -45,7 +47,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         }
 
         _tray.Icon = _icon;
-        _tray.Text = "DeskReminder";
+        _tray.Text = options.IsolatedDataDirectory ? "DeskReminder (separate data)" : "DeskReminder";
         _tray.ContextMenuStrip = BuildTrayMenu();
         _tray.DoubleClick += (_, _) => ShowMain();
         _tray.Visible = true;
@@ -67,10 +69,12 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
         if (load.Status == LoadStatus.RecoveredFromBackup)
             MessageBox.Show(load.Message, "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        if (!startHidden) ShowMain();
+        if (!options.StartHidden) ShowMain();
     }
 
     public bool Started { get; }
+
+    public AppOptions Options { get; }
 
     // ---- Windows ------------------------------------------------------------------------------
 
@@ -126,7 +130,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
             _settings.Activate();
             return;
         }
-        using (_settings = new SettingsForm(_service, _diagnostics, _icon))
+        using (_settings = new SettingsForm(_service, _diagnostics, Options, _icon))
         {
             if (_settings.ShowDialog(owner) == DialogResult.OK)
                 Try(owner, () => _service.UpdateSettings(_settings.Result!));

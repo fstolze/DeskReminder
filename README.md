@@ -2,7 +2,7 @@
 
 A small, local Windows tray utility that schedules reminders and shows persistent, topmost popups over other applications, including full-screen Citrix Workspace sessions, without stealing keyboard focus.
 
-> **Status:** M2 (MVP app) in progress: the tray app, reminder list, editor, settings and popups work. Hands-on testing and the release acceptance checks are still to come. The M0 Citrix gate was accepted on 2026-12-15 based on the user's report; see the [test report](docs/citrix-test-report.md).
+> **Status:** 0.1.0 release candidate (M3). The app, release package and documentation are complete. Release acceptance is **not yet passed**: the automated checks and resource measurements pass, and the hands-on checks are still to be done ([acceptance status](docs/acceptance.md)). The M0 Citrix gate was accepted on 2026-12-15 based on the user's report ([test report](docs/citrix-test-report.md)).
 
 ## Using DeskReminder
 
@@ -22,6 +22,10 @@ Command-line options: `--tray` starts hidden in the tray (Start with Windows use
 
 ## Documentation
 
+- [Install, update and uninstall](docs/install.md)
+- [Known limitations](docs/limitations.md)
+- [Changelog](CHANGELOG.md)
+- [Release acceptance status](docs/acceptance.md)
 - [Product and technical specification](docs/specification.md) (v0.1)
 - [Citrix compatibility test report](docs/citrix-test-report.md)
 
@@ -47,7 +51,15 @@ dotnet build
 dotnet test
 ```
 
-CI runs the same build and tests on Windows for every push to `main` and every pull request (`.github/workflows/ci.yml`).
+CI runs the same build and tests on Windows for every push to `main` and every pull request (`.github/workflows/ci.yml`), then builds the release package and keeps it for 14 days as a build artifact, which only people with access to this repository can download.
+
+## Release package
+
+```powershell
+./scripts/publish-release.ps1
+```
+
+This runs the tests, then writes `artifacts/release/DeskReminder-<version>-win-x64.zip`. The zip holds a self-contained `DeskReminder.exe` (about 111 MB, no .NET install needed) plus the install guide, limitations, changelog and license. A `SHA256SUMS.txt` file sits next to it. The executable is **not code-signed**. The build is reproducible: the same source produces a byte-identical exe. Nothing is uploaded or published.
 
 ## Data and privacy
 
@@ -70,3 +82,7 @@ To build a self-contained executable for another machine, use the command below.
 ```powershell
 ./poc/publish.ps1
 ```
+
+## License
+
+DeskReminder is released under the [MIT License](LICENSE). Copyright (c) 2026 Frank Stolze.

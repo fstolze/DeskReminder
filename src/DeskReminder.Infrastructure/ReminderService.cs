@@ -79,11 +79,15 @@ public sealed class ReminderService
     public LoadResult Start()
     {
         var result = _repository.Load();
-        _diagnostics?.Write("state.load", $"status={result.Status}");
-        if (result.Status == LoadStatus.Failed) return result;
+        if (result.Status == LoadStatus.Failed)
+        {
+            _diagnostics?.Write("state.load", $"status={result.Status}");
+            return result;
+        }
 
         _engine = new ReminderEngine(result.Document, _clock);
         if (_diagnostics is not null) _diagnostics.Enabled = _engine.Settings.DiagnosticsEnabled;
+        _diagnostics?.Write("state.load", $"status={result.Status} reminders={_engine.Reminders.Count}");
         if (result.Status == LoadStatus.RecoveredFromBackup) Persist();
         Reconcile(force: true);
         return result;

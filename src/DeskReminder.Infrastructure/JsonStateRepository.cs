@@ -154,7 +154,10 @@ public sealed class JsonStateRepository
     {
         try
         {
-            document = JsonSerializer.Deserialize<StateDocument>(File.ReadAllBytes(path), Options);
+            // Accept a UTF-8 byte-order mark (added by some editors); the JSON reader rejects it otherwise.
+            ReadOnlySpan<byte> bytes = File.ReadAllBytes(path);
+            if (bytes.StartsWith("﻿"u8)) bytes = bytes[3..];
+            document = JsonSerializer.Deserialize<StateDocument>(bytes, Options);
             var errors = StateValidator.Validate(document);
             if (errors.Count == 0)
             {

@@ -22,9 +22,12 @@ internal sealed class SettingsForm : Form
     private readonly Label _startupStatus = new() { AutoSize = true, ForeColor = SystemColors.GrayText };
     private readonly CheckBox _diagnostics = new() { AutoSize = true, Text = "Keep a diagnostic log (timings and IDs only, never reminder text)" };
 
-    public SettingsForm(ReminderService service, DiagnosticLog diagnosticLog, Icon icon)
+    private readonly bool _startupAvailable;
+
+    public SettingsForm(ReminderService service, DiagnosticLog diagnosticLog, AppOptions options, Icon icon)
     {
         _service = service;
+        _startupAvailable = !options.IsolatedDataDirectory;
         var settings = service.Settings;
 
         Text = "DeskReminder settings";
@@ -49,7 +52,7 @@ internal sealed class SettingsForm : Form
         var openLogs = new Button { Text = "Open log folder", AutoSize = true };
         openLogs.Click += (_, _) => TrayApplicationContext.OpenFolder(diagnosticLog.Directory);
         var openData = new Button { Text = "Open data folder", AutoSize = true };
-        openData.Click += (_, _) => TrayApplicationContext.OpenFolder(JsonStateRepository.DefaultDirectory);
+        openData.Click += (_, _) => TrayApplicationContext.OpenFolder(options.DataDirectory);
         var test = new Button { Text = "Test popup in 15 seconds", AutoSize = true };
         test.Click += (_, _) => _service.ScheduleTestAlert(TimeSpan.FromSeconds(15));
 
@@ -100,6 +103,12 @@ internal sealed class SettingsForm : Form
 
     private void ShowStartupStatus()
     {
+        if (!_startupAvailable)
+        {
+            _startWithWindows.Enabled = false;
+            _startupStatus.Text = "Not available for a copy started with a separate data folder (--data-dir).";
+            return;
+        }
         var status = _startup.GetStatus(_exePath);
         _startWithWindows.Checked = status == StartupStatus.Enabled;
         _startupStatus.Text = status switch
@@ -114,18 +123,21 @@ internal sealed class SettingsForm : Form
 
     private void Accept()
     {
-        var wanted = _startWithWindows.Checked;
-        var current = _startup.GetStatus(_exePath);
-        try
+        if (_startupAvailable)
         {
-            if (wanted && current != StartupStatus.Enabled) _startup.Enable(_exePath, clearUserDisable: true);
-            else if (!wanted && current is StartupStatus.Enabled or StartupStatus.DisabledByUser) _startup.Disable();
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
-        {
-            MessageBox.Show(this, $"DeskReminder couldn't change the startup setting: {ex.Message}", "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            ShowStartupStatus();
-            return;
+            var wanted = _startWithWindows.Checked;
+            var current = _startup.GetStatus(_exePath);
+            try
+            {
+                if (wanted && current != StartupStatus.Enabled) _startup.Enable(_exePath, clearUserDisable: true);
+                else if (!wanted && current is StartupStatus.Enabled or StartupStatus.DisabledByUser) _startup.Disable();
+            }
+            catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
+            {
+                MessageBox.Show(this, $"DeskReminder couldn't change the startup setting: {ex.Message}", "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowStartupStatus();
+                return;
+            }
         }
 
         Result = _service.Settings with
@@ -133,7 +145,7 @@ internal sealed class SettingsForm : Form
             MonitorMode = Modes[Math.Max(0, _mode.SelectedIndex)].Mode,
             CompatibilityMode = _compat.Checked,
             DiagnosticsEnabled = _diagnostics.Checked,
-            StartupEnabled = _startup.GetStatus(_exePath) == StartupStatus.Enabled,
+            StartupEnabled = _startupAvailable ? _startup.GetStatus(_exePath) == StartupStatus.Enabled : _service.Settings.StartupEnabled,
         };
         DialogResult = DialogResult.OK;
     }
