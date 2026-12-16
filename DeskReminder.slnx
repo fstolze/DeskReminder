@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/poc/">
     <Project Path="poc/DeskReminder.Poc/DeskReminder.Poc.csproj" />
+    <Project Path="poc/DeskReminder.WpfPoc/DeskReminder.WpfPoc.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/DeskReminder.Core/DeskReminder.Core.csproj" />

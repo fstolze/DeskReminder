@@ -1,0 +1,239 @@
+﻿<Window x:Class="DeskReminder.WpfPoc.PopupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DeskReminder.WpfPoc"
+        x:ClassModifier="internal"
+        Title="DeskReminder" ResizeMode="NoResize" ShowActivated="False"
+        SizeToContent="WidthAndHeight" UseLayoutRounding="True" SnapsToDevicePixels="True"
+        FontFamily="Segoe UI" FontSize="14"
+        Background="{DynamicResource FrameBrush}" Foreground="{DynamicResource InkBrush}">
+    <Window.Resources>
+        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+        <BooleanToVisibilityConverter x:Key="Vis" />
+
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{StaticResource Icons}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <!-- Pill used for the snooze choices. -->
+        <Style x:Key="Chip" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource InkBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ChipBorderBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Padding" Value="9,3" />
+            <Setter Property="Margin" Value="5,0,0,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource ChipHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource ChipPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+                                <Setter TargetName="b" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Square icon button: snooze and done on the compact rows, close in the header. -->
+        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource Chip}">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontFamily" Value="{StaticResource Icons}" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+                                <Setter TargetName="b" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="DoneIcon" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Background" Value="{DynamicResource DoneBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DoneBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnDoneBrush}" />
+        </Style>
+
+        <Style x:Key="Done" TargetType="Button" BasedOn="{StaticResource Chip}">
+            <Setter Property="Background" Value="{DynamicResource DoneBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DoneBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource OnDoneBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Padding" Value="16,6" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="{DynamicResource DoneHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource InkBrush}" />
+                                <Setter TargetName="b" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+
+        <!-- Status line: clock, repeat or warning icon, red and bold once overdue. -->
+        <DataTemplate x:Key="StatusLine" DataType="{x:Type local:AlertItem}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="icon" Style="{StaticResource Glyph}" FontSize="12" Text="&#xE823;" Margin="0,1,6,0" />
+                <TextBlock x:Name="text" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+            </StackPanel>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsRepeating}" Value="True">
+                    <Setter TargetName="icon" Property="Text" Value="&#xE8EE;" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Overdue}" Value="True">
+                    <Setter TargetName="icon" Property="Text" Value="&#xE7BA;" />
+                    <Setter TargetName="icon" Property="Foreground" Value="{DynamicResource LateBrush}" />
+                    <Setter TargetName="text" Property="Foreground" Value="{DynamicResource LateBrush}" />
+                    <Setter TargetName="text" Property="FontWeight" Value="SemiBold" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel Width="400" Margin="10">
+        <!-- Header -->
+        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8">
+            <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Background="Transparent" BorderBrush="Transparent"
+                    Content="&#xE711;" FontSize="12" Width="28" Height="28" Click="OnClose" ToolTip="Close"
+                    AutomationProperties.Name="Close" />
+            <Button DockPanel.Dock="Right" Style="{StaticResource Chip}" Margin="0,0,6,0" Padding="9,2" FontSize="12"
+                    Visibility="{Binding HasSeveral, Converter={StaticResource Vis}}" Click="OnSnoozeAll"
+                    AutomationProperties.Name="Snooze all">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE708;" Margin="0,0,5,0" />
+                    <TextBlock Text="Snooze all" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" FontSize="10" Margin="5,1,0,0" />
+                </StackPanel>
+            </Button>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" FontSize="16" Margin="0,0,8,0" />
+                <TextBlock Text="{Binding HeaderText}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Footer hint -->
+        <TextBlock x:Name="Hint" DockPanel.Dock="Bottom" FontSize="11" Foreground="{DynamicResource MutedBrush}" Margin="4,8,4,0"
+                   TextWrapping="Wrap" Text="Stays until each reminder is snoozed or done." />
+
+        <!-- Expanded reminder -->
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="14,12" DataContext="{Binding Selected}">
+            <StackPanel>
+                <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource StatusLine}" />
+                <TextBlock Text="{Binding Title}" FontSize="19" FontWeight="SemiBold" Foreground="{DynamicResource TitleBrush}"
+                           TextWrapping="Wrap" Margin="0,4,0,2" />
+                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10"
+                              Visibility="{Binding HasNote, Converter={StaticResource Vis}}">
+                    <TextBlock Text="{Binding Note}" TextWrapping="Wrap" Foreground="{DynamicResource NoteBrush}" />
+                </ScrollViewer>
+                <Border BorderBrush="{DynamicResource ChipBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,4,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE708;" FontSize="13" Foreground="{DynamicResource MutedBrush}" />
+                        <TextBlock Text="Snooze" FontSize="12" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="4,0,2,0" />
+                        <Button Style="{StaticResource Chip}" Content="5 min" Tag="5" Click="OnSnooze" AutomationProperties.Name="Snooze 5 minutes" />
+                        <Button Style="{StaticResource Chip}" Content="15 min" Tag="15" Click="OnSnooze" AutomationProperties.Name="Snooze 15 minutes" />
+                        <Button Style="{StaticResource Chip}" Content="1 hour" Tag="60" Click="OnSnooze" AutomationProperties.Name="Snooze 1 hour" />
+                        <Button Style="{StaticResource Chip}" Click="OnSnoozeMore" AutomationProperties.Name="More snooze options">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="More" />
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" FontSize="10" Margin="5,1,0,0" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource Done}" HorizontalAlignment="Right" Margin="0,10,0,0" Click="OnDone"
+                        AutomationProperties.Name="Done">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE73E;" Margin="0,1,6,0" />
+                        <AccessText Text="_Done" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Compact rows for the other reminders -->
+        <ScrollViewer x:Name="ListScroll" VerticalScrollBarVisibility="Auto" Visibility="{Binding HasSeveral, Converter={StaticResource Vis}}">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Others}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type local:AlertItem}">
+                            <Border Style="{StaticResource Card}" Padding="10,6" Margin="0,6,0,0" Cursor="Hand"
+                                    MouseLeftButtonUp="OnRowClick" ToolTip="Open this reminder">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource DoneIcon}" Content="&#xE73E;" Margin="6,0,0,0"
+                                            Click="OnDone" ToolTip="Done" AutomationProperties.Name="{Binding Title, StringFormat='Done: {0}'}" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="&#xE708;"
+                                            Click="OnSnoozeMore" ToolTip="Snooze" AutomationProperties.Name="{Binding Title, StringFormat='Snooze: {0}'}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TitleBrush}" />
+                                        <TextBlock x:Name="st" Text="{Binding ShortStatus}" FontSize="12" Foreground="{DynamicResource MutedBrush}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Overdue}" Value="True">
+                                    <Setter TargetName="st" Property="Foreground" Value="{DynamicResource LateBrush}" />
+                                    <Setter TargetName="st" Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource Chip}" Margin="0,6,0,0" HorizontalAlignment="Stretch" Background="{DynamicResource CardBrush}"
+                        Visibility="{Binding HasHidden, Converter={StaticResource Vis}}" Click="OnShowAll">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" FontSize="10" Margin="0,1,6,0" />
+                        <TextBlock Text="{Binding MoreText}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

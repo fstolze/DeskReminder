@@ -1,0 +1,62 @@
+<Window x:Class="DeskReminder.WpfPoc.ControlWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="internal"
+        Title="DeskReminder WPF POC" Width="820" Height="620" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterScreen">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                </Grid.RowDefinitions>
+                <Label Content="_Delay (seconds):" Target="{Binding ElementName=Delay}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <TextBox x:Name="Delay" Grid.Column="1" Text="15" Width="100" HorizontalAlignment="Left" Margin="0,0,0,6" />
+                <Label Grid.Row="1" Content="_Reminders in popup:" Target="{Binding ElementName=Count}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <ComboBox x:Name="Count" Grid.Row="1" Grid.Column="1" Width="260" HorizontalAlignment="Left" Margin="0,0,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="1" />
+                    <ComboBoxItem Content="3" />
+                    <ComboBoxItem Content="8 (compact rows and 'more')" />
+                </ComboBox>
+                <Label Grid.Row="2" Content="Show _on:" Target="{Binding ElementName=Mode}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <ComboBox x:Name="Mode" Grid.Row="2" Grid.Column="1" Width="260" HorizontalAlignment="Left" Margin="0,0,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="Active window's monitor" />
+                    <ComboBoxItem Content="Primary monitor" />
+                    <ComboBoxItem Content="Mouse cursor's monitor" />
+                </ComboBox>
+                <Label Grid.Row="3" Content="_Topmost via:" Target="{Binding ElementName=TopmostChoice}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <ComboBox x:Name="TopmostChoice" Grid.Row="3" Grid.Column="1" Width="420" HorizontalAlignment="Left" Margin="0,0,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="Win32 SetWindowPos without activation (as the app does today)" />
+                    <ComboBoxItem Content="WPF Topmost property (comparison: may take focus)" />
+                </ComboBox>
+                <Label Grid.Row="4" Content="Window _frame:" Target="{Binding ElementName=FrameChoice}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <ComboBox x:Name="FrameChoice" Grid.Row="4" Grid.Column="1" Width="420" HorizontalAlignment="Left" Margin="0,0,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="Hidden caption (WS_CAPTION kept, like the WinForms popup)" />
+                    <ComboBoxItem Content="No caption (first prototype)" />
+                </ComboBox>
+                <Label Grid.Row="5" Content="O_wner window:" Target="{Binding ElementName=OwnerChoice}" VerticalAlignment="Center" Margin="0,0,12,6" />
+                <ComboBox x:Name="OwnerChoice" Grid.Row="5" Grid.Column="1" Width="420" HorizontalAlignment="Left" Margin="0,0,0,6" SelectedIndex="0">
+                    <ComboBoxItem Content="WPF hidden owner (default WPF behavior)" />
+                    <ComboBoxItem Content="No owner, tool window" />
+                </ComboBox>
+            </Grid>
+            <CheckBox x:Name="Reassert" IsChecked="True" Content="_Re-assert topmost (without activating) whenever another window comes to the front, e.g. Citrix Desktop Viewer" Margin="0,6,0,0" />
+            <CheckBox x:Name="Compat" Content="_Compatibility mode: re-assert topmost at 250 ms, 1 s and 2 s after showing" Margin="0,6,0,0" />
+            <CheckBox x:Name="NoActivate" Content="Experimental: popup never takes focus, even when clicked (keyboard can't reach it)" Margin="0,6,0,0" />
+            <WrapPanel Margin="0,12,0,0">
+                <Button Content="_Schedule test popup" Click="OnSchedule" IsDefault="True" Margin="0,0,8,0" />
+                <Button Content="Cancel _pending" Click="OnCancel" Margin="0,0,8,0" />
+                <Button Content="Log disp_lays" Click="OnLogDisplays" Margin="0,0,8,0" />
+                <Button Content="Open log _folder" Click="OnOpenLog" />
+            </WrapPanel>
+            <TextBlock x:Name="Status" FontWeight="SemiBold" Margin="0,12,0,4" />
+            <TextBlock x:Name="LogPath" Opacity="0.7" Margin="0,0,0,8" />
+        </StackPanel>
+        <TextBox x:Name="LogBox" IsReadOnly="True" FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
+    </DockPanel>
+</Window>

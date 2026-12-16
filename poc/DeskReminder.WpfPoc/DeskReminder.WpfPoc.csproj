@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms only for Screen (monitor work areas in physical pixels), as the real app will use it for the tray icon. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.0.2</Version>
+    <!-- Throwaway prototype: keep default analyzers rather than the stricter repo-wide level. -->
+    <AnalysisLevel>latest</AnalysisLevel>
+    <!-- WPF0001: Application.ThemeMode (Fluent theme) is still marked experimental in .NET 10. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+    <!-- WFO0003: WPF takes its per-monitor DPI awareness from app.manifest, not from the WinForms setting. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <Product>DeskReminder WPF POC</Product>
+    <Description>Redesigned popup in WPF: topmost, non-activating, over Citrix Workspace.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Avoid WinForms/WPF name clashes (Application, Button, Point...); WinForms types are used qualified. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+</Project>
