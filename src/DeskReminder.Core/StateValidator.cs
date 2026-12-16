@@ -16,6 +16,8 @@ public static class StateValidator
         {
             if (!Enum.IsDefined(state.Settings.MonitorMode)) errors.Add("Unknown monitor mode.");
             if (!Enum.IsDefined(state.Settings.PopupPlacement)) errors.Add("Unknown popup placement.");
+        if (!Enum.IsDefined(state.Settings.Theme)) errors.Add("Unknown theme.");
+        if (!Enum.IsDefined(state.Settings.Accent)) errors.Add("Unknown accent color.");
             if (state.Settings.SnoozePresetsMinutes is null || state.Settings.SnoozePresetsMinutes.Count == 0 ||
                 state.Settings.SnoozePresetsMinutes.Any(m => m is < 1 or > 1440))
                 errors.Add("Snooze presets must be 1 to 1440 minutes.");

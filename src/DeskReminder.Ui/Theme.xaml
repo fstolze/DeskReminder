@@ -1,37 +1,15 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <!-- Shared by the Fluent-themed windows (reminder list, editor): icon font and DeskReminder's amber accent. -->
-        <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
-        <BooleanToVisibilityConverter x:Key="Vis" />
-        <SolidColorBrush x:Key="Amber" Color="#BA7517" />
-        <SolidColorBrush x:Key="AmberTile" Color="#33EF9F27" />
-        <!-- DeskReminder's amber instead of the Windows accent colour for accent buttons and selection. -->
-        <SolidColorBrush x:Key="AccentButtonBackground" Color="#EF9F27" />
-        <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#F5B550" />
-        <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#D98C1A" />
-        <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="#D98C1A" />
-        <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#D98C1A" />
-        <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#BA7517" />
-        <SolidColorBrush x:Key="AccentButtonForeground" Color="#2C2C2C" />
-        <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#2C2C2C" />
-        <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#412402" />
-        <!-- Selected rows: a quiet amber tint instead of a solid accent fill; text keeps its normal colour. -->
-        <SolidColorBrush x:Key="ListBoxItemSelectedBackgroundThemeBrush" Color="#40EF9F27" />
-        <SolidColorBrush x:Key="ListBoxItemSelectedBackgroundPointerOverThemeBrush" Color="#55EF9F27" />
-        <SolidColorBrush x:Key="ListBoxItemSelectedBackgroundPressedThemeBrush" Color="#66EF9F27" />
-        <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressedThemeBrush" Color="#66EF9F27" />
-        <SolidColorBrush x:Key="ListBoxItemSelectedForegroundThemeBrush" Color="{DynamicResource TextFillColorPrimary}" />
+    <!--
+        Shared by the Fluent-themed windows (list, editor, settings, messages, tray menu). Surfaces are the theme's
+        neutral greys and accents use the Windows accent colour (AccentFillColor*); AmberAccent.xaml is added on top
+        when the user picks DeskReminder's amber. The alert popup has its own fixed colours.
+    -->
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <BooleanToVisibilityConverter x:Key="Vis" />
+    <!-- DeskReminder's mark (the clock), the same in every theme. -->
+    <SolidColorBrush x:Key="BrandBrush" Color="#EF9F27" />
 
-    <!-- Ticked checkboxes in amber too; the tick stays dark for contrast. -->
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#EF9F27" />
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#F5B550" />
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#D98C1A" />
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#EF9F27" />
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#F5B550" />
-    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#D98C1A" />
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#2C2C2C" />
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#2C2C2C" />
-    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#412402" />
     <Style x:Key="Glyph" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Icons}" />
         <Setter Property="VerticalAlignment" Value="Center" />

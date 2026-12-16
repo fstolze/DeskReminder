@@ -33,8 +33,8 @@
                                     <Setter TargetName="b" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsChecked" Value="True">
-                                    <Setter TargetName="b" Property="Background" Value="{StaticResource AccentButtonBackground}" />
-                                    <Setter Property="Foreground" Value="{StaticResource AccentButtonForeground}" />
+                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </Trigger>
                                 <Trigger Property="IsKeyboardFocused" Value="True">
@@ -68,9 +68,9 @@
                                     <Setter TargetName="b" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
                                 </Trigger>
                                 <Trigger Property="ToggleButton.IsChecked" Value="True">
-                                    <Setter TargetName="b" Property="Background" Value="{StaticResource AccentButtonBackground}" />
-                                    <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource AccentButtonBorderBrush}" />
-                                    <Setter Property="Foreground" Value="{StaticResource AccentButtonForeground}" />
+                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                 </Trigger>
                                 <Trigger Property="IsKeyboardFocused" Value="True">
@@ -88,7 +88,7 @@
                 <Setter Property="Padding" Value="0" />
             </Style>
             <Style x:Key="LinkButton" TargetType="Button">
-                <Setter Property="Foreground" Value="{StaticResource Amber}" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                 <Setter Property="Cursor" Value="Hand" />
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="Template">
@@ -99,7 +99,7 @@
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Amber}" />
+                                    <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                 </Trigger>
                                 <Trigger Property="IsKeyboardFocused" Value="True">
                                     <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />

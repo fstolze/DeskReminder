@@ -30,7 +30,7 @@
         <Border Style="{StaticResource Section}">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" Foreground="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,8" />
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Popups" />
                 </StackPanel>
                 <Label Content="_Show popups on" Target="{Binding ElementName=ModeBox}" Padding="0" Margin="0,0,0,6"
@@ -52,11 +52,40 @@
             </StackPanel>
         </Border>
 
+        <!-- Appearance -->
+        <Border Style="{StaticResource Section}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE790;" Foreground="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Appearance" />
+                </StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <Label Content="T_heme" Target="{Binding ElementName=ThemeBox}" Padding="0" Margin="0,0,0,6"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="13" />
+                        <ComboBox x:Name="ThemeBox" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <Label Content="_Accent color" Target="{Binding ElementName=AccentBox}" Padding="0" Margin="0,0,0,6"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="13" />
+                        <ComboBox x:Name="AccentBox" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Text="Popups keep their bright yellow so they always stand out." />
+            </StackPanel>
+        </Border>
+
         <!-- Startup -->
         <Border Style="{StaticResource Section}">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;" Foreground="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,8" />
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Startup" />
                 </StackPanel>
                 <CheckBox x:Name="StartupBox" Margin="0" Content="Start DeskReminder when I _sign in to Windows" />
@@ -68,7 +97,7 @@
         <Border Style="{StaticResource Section}">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" Foreground="{DynamicResource AccentFillColorDefaultBrush}" Margin="0,0,8,8" />
                     <TextBlock Style="{StaticResource SectionTitle}" Text="Diagnostics and data" />
                 </StackPanel>
                 <CheckBox x:Name="DiagnosticsBox" Margin="0" AutomationProperties.Name="Keep a diagnostic log">

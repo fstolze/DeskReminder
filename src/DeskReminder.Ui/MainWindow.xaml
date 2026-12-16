@@ -30,7 +30,7 @@
         <!-- Header -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Style="{StaticResource Glyph}" Text="&#xE823;" FontSize="20" Foreground="{StaticResource Amber}" Margin="0,0,10,0" />
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE823;" FontSize="20" Foreground="{StaticResource BrandBrush}" Margin="0,0,10,0" />
                 <TextBlock Text="Reminders" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -101,11 +101,39 @@
                     </GroupStyle>
                 </ListBox.GroupStyle>
                 <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                    <!-- Rows: hover and selection are a quiet neutral tint; selection adds a thin accent bar. -->
+                    <Style TargetType="ListBoxItem">
                         <Setter Property="ContextMenu" Value="{StaticResource RowMenu}" />
                         <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleText}" />
-                        <Setter Property="Padding" Value="6,6" />
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                         <Setter Property="Margin" Value="0,1" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Row" Background="Transparent" CornerRadius="5" BorderThickness="1" BorderBrush="Transparent">
+                                        <Grid>
+                                            <Border x:Name="Bar" Width="3" Height="18" CornerRadius="1.5" HorizontalAlignment="Left"
+                                                    Background="{DynamicResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                                            <ContentPresenter Margin="8,6,6,6" />
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                                            <Setter TargetName="Bar" Property="Visibility" Value="Visible" />
+                                        </Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True">
+                                            <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource FocusStrokeColorOuterBrush}" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
                     </Style>
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
@@ -117,9 +145,9 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <Border x:Name="Tile" Width="34" Height="34" CornerRadius="8" Background="{StaticResource AmberTile}" Margin="0,0,12,0">
+                            <Border x:Name="Tile" Width="34" Height="34" CornerRadius="8" Background="{DynamicResource SubtleFillColorSecondaryBrush}" Margin="0,0,12,0">
                                 <TextBlock x:Name="TileIcon" Style="{StaticResource Glyph}" Text="{Binding Icon}" FontSize="16"
-                                           HorizontalAlignment="Center" Foreground="{StaticResource Amber}" />
+                                           HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock x:Name="RowTitle" Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -136,7 +164,7 @@
                         </Grid>
                         <DataTemplate.Triggers>
                             <DataTrigger Binding="{Binding IsSoon}" Value="True">
-                                <Setter TargetName="Rel" Property="Foreground" Value="{StaticResource Amber}" />
+                                <Setter TargetName="Rel" Property="Foreground" Value="{DynamicResource AccentFillColorDefaultBrush}" />
                                 <Setter TargetName="Rel" Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Enabled}" Value="False">
@@ -153,7 +181,7 @@
             <!-- Empty states -->
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360"
                         Visibility="{Binding IsEmpty, Converter={StaticResource Vis}}">
-                <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" FontSize="36" HorizontalAlignment="Center" Foreground="{StaticResource Amber}" />
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" FontSize="36" HorizontalAlignment="Center" Foreground="{StaticResource BrandBrush}" />
                 <TextBlock Text="Add your first reminder" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
                 <TextBlock Text="Reminders pop up on top of everything, even full-screen Citrix, until you snooze them or mark them done."
                            TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />

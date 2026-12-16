@@ -48,6 +48,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
             return;
         }
 
+        UiTheme.Set(_service.Settings.Theme, _service.Settings.Accent);
         _tray.Icon = _icon;
         _tray.Text = options.IsolatedDataDirectory ? "DeskReminder (separate data)" : "DeskReminder";
         _trayMenu = BuildTrayMenu();
@@ -143,7 +144,11 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         }
         _settings = new SettingsWindow(_service, this, _icon, Options.DataDirectory,
             Environment.ProcessPath ?? Application.ExecutablePath, startupAvailable: !Options.IsolatedDataDirectory,
-            (settings, settingsHandle) => Try(OwnerWindow.From(settingsHandle), () => _service.UpdateSettings(settings)));
+            (settings, settingsHandle) => Try(OwnerWindow.From(settingsHandle), () =>
+            {
+                _service.UpdateSettings(settings);
+                UiTheme.Set(settings.Theme, settings.Accent);
+            }));
         try
         {
             _settings.ShowDialog(owner?.Handle ?? IntPtr.Zero);

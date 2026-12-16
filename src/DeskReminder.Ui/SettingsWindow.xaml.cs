@@ -17,6 +17,19 @@ public sealed partial class SettingsWindow : Window
         (MonitorMode.All, "All monitors"),
     ];
 
+    private static readonly (ThemePreference Theme, string Label)[] Themes =
+    [
+        (ThemePreference.System, "Match Windows"),
+        (ThemePreference.Light, "Light"),
+        (ThemePreference.Dark, "Dark"),
+    ];
+
+    private static readonly (AccentPreference Accent, string Label)[] Accents =
+    [
+        (AccentPreference.Windows, "Windows accent color"),
+        (AccentPreference.Amber, "DeskReminder amber"),
+    ];
+
     private readonly ReminderService _service;
     private readonly IReminderActions _actions;
     private readonly Func<AppSettings, IntPtr, bool> _save;
@@ -36,16 +49,18 @@ public sealed partial class SettingsWindow : Window
         _save = save;
         _exePath = exePath;
         _startupAvailable = startupAvailable;
-#pragma warning disable WPF0001 // Fluent theme (light/dark following Windows) is still marked experimental.
-        ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
         InitializeComponent();
+        UiTheme.Attach(this);
         Icon = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
 
         var settings = service.Settings;
         ModeBox.ItemsSource = Modes.Select(m => m.Label).ToList();
         ModeBox.SelectedIndex = Math.Max(0, Array.FindIndex(Modes, m => m.Mode == settings.MonitorMode));
         CompatBox.IsChecked = settings.CompatibilityMode;
+        ThemeBox.ItemsSource = Themes.Select(t => t.Label).ToList();
+        ThemeBox.SelectedIndex = Math.Max(0, Array.FindIndex(Themes, t => t.Theme == settings.Theme));
+        AccentBox.ItemsSource = Accents.Select(a => a.Label).ToList();
+        AccentBox.SelectedIndex = Math.Max(0, Array.FindIndex(Accents, a => a.Accent == settings.Accent));
         DiagnosticsBox.IsChecked = settings.DiagnosticsEnabled;
         SnoozeText.Text = $"Snooze options: {string.Join(", ", settings.SnoozePresetsMinutes.Select(AlertText.MenuLabel))}";
         DataPath.Text = $"Data: {dataDirectory}";
@@ -111,6 +126,8 @@ public sealed partial class SettingsWindow : Window
             MonitorMode = Modes[Math.Max(0, ModeBox.SelectedIndex)].Mode,
             CompatibilityMode = CompatBox.IsChecked == true,
             DiagnosticsEnabled = DiagnosticsBox.IsChecked == true,
+            Theme = Themes[Math.Max(0, ThemeBox.SelectedIndex)].Theme,
+            Accent = Accents[Math.Max(0, AccentBox.SelectedIndex)].Accent,
             StartupEnabled = _startupAvailable ? _startup.GetStatus(_exePath) == StartupStatus.Enabled : _service.Settings.StartupEnabled,
         };
         if (_save(result, new WindowInteropHelper(this).Handle)) DialogResult = true;

@@ -157,7 +157,17 @@ public sealed record AppSettings
     public bool CompatibilityMode { get; init; }
     public bool SoundEnabled { get; init; }
     public bool DiagnosticsEnabled { get; init; }
+    /// <summary>Light or dark windows; the popup keeps its own colours.</summary>
+    public ThemePreference Theme { get; init; } = ThemePreference.System;
+    /// <summary>Accent colour for buttons, selection and highlights.</summary>
+    public AccentPreference Accent { get; init; } = AccentPreference.Windows;
 }
+
+/// <summary>Light or dark windows.</summary>
+public enum ThemePreference { System, Light, Dark }
+
+/// <summary>The accent colour: the one chosen in Windows, or DeskReminder's amber.</summary>
+public enum AccentPreference { Windows, Amber }
 
 /// <summary>The complete persisted state (state.json).</summary>
 public sealed record StateDocument

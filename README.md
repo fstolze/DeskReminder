@@ -27,7 +27,7 @@ To run it from source instead, see [Development](#development).
 ## Using DeskReminder
 
 - **The tray icon** (an amber clock) is the app's home. Double-click it to open the reminder list, or right-click it for **Upcoming reminders**, **New reminder**, **Settings**, **Test popup** and **Exit**. Closing the list keeps DeskReminder running in the tray; only **Exit** stops reminders.
-- **Settings** choose where popups appear and turn on **Start with Windows**. If popups get hidden behind a full-screen app such as Citrix, turn on **Re-assert the on-top position**.
+- **Settings** choose where popups appear, the theme (match Windows, light or dark) and accent color, and turn on **Start with Windows**. If popups get hidden behind a full-screen app such as Citrix, turn on **Re-assert the on-top position**.
 - **Test popup** shows a popup 15 seconds later, so you can switch to your usual work and check that popups appear the way you want.
 
 DeskReminder also has a few [command-line options](docs/install.md#command-line-options), for example to start hidden in the tray.

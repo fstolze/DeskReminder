@@ -40,6 +40,23 @@ public sealed class JsonStateRepositoryTests : IDisposable
     }
 
     [Fact]
+    public void Appearance_settings_round_trip_and_default_when_missing()
+    {
+        var repo = NewRepo();
+        repo.Load();
+        var state = SampleState();
+        repo.Save(state with { Settings = state.Settings with { Theme = ThemePreference.Dark, Accent = AccentPreference.Amber } });
+
+        var loaded = NewRepo().Load().Document.Settings;
+        Assert.Equal(ThemePreference.Dark, loaded.Theme);
+        Assert.Equal(AccentPreference.Amber, loaded.Accent);
+
+        // Files saved before these settings existed get the defaults: match Windows, Windows accent.
+        var defaults = new AppSettings();
+        Assert.Equal(ThemePreference.System, defaults.Theme);
+        Assert.Equal(AccentPreference.Windows, defaults.Accent);
+    }
+    [Fact]
     public void Save_and_load_round_trip()
     {
         var state = SampleState();

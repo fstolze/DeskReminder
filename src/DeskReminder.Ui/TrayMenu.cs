@@ -56,14 +56,12 @@ public sealed class TrayMenu
             Top = -32000,
             Title = "DeskReminder menu",
         };
-#pragma warning disable WPF0001 // Fluent theme (light/dark following Windows) is still marked experimental.
-        _host.ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
         _ = System.IO.Packaging.PackUriHelper.UriSchemePack; // registers pack:// when there's no WPF Application
         _host.Resources.MergedDictionaries.Add(new ResourceDictionary
         {
             Source = new Uri("pack://application:,,,/DeskReminder.Ui;component/Theme.xaml", UriKind.Absolute),
         });
+        UiTheme.Attach(_host);
         var anchor = new Border();
         _host.Content = anchor;
         // Arrow keys, Enter and Esc in the menu inside the WinForms message loop.

@@ -37,10 +37,8 @@ public sealed partial class EditorWindow : Window
         _service = service;
         _save = save;
         _model = new EditorModel(existing, service.UtcNow, service.LocalZone);
-#pragma warning disable WPF0001 // Fluent theme (light/dark following Windows) is still marked experimental.
-        ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
         InitializeComponent();
+        UiTheme.Attach(this);
         Icon = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
         Title = existing is null ? "New reminder" : "Edit reminder";
         SaveButton.Content = existing is null ? "Create" : "Save";

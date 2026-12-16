@@ -19,18 +19,16 @@ public sealed partial class MessageDialog : Window
 
     private MessageDialog(MessageKind kind, string heading, string body, string primary, string? secondary, bool secondaryIsDefault)
     {
-#pragma warning disable WPF0001 // Fluent theme (light/dark following Windows) is still marked experimental.
-        ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
         InitializeComponent();
+        UiTheme.Attach(this);
         if (AppIcon is not null) Icon = AppIcon;
         Heading.Text = heading;
         Body.Text = body;
         Body.Visibility = string.IsNullOrEmpty(body) ? Visibility.Collapsed : Visibility.Visible;
         (KindIcon.Text, var brush) = kind switch
         {
-            MessageKind.Question => ("", "Amber"),
-            MessageKind.Warning => ("", "Amber"),
+            MessageKind.Question => ("", "AccentFillColorDefaultBrush"),
+            MessageKind.Warning => ("", "SystemFillColorCautionBrush"),
             MessageKind.Error => ("", "SystemFillColorCriticalBrush"),
             _ => ("", "TextFillColorSecondaryBrush"),
         };

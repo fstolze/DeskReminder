@@ -19,6 +19,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!--
+      No Mica backdrop: it tints active windows with the desktop wallpaper's colour (brown or orange with a warm
+      wallpaper). The windows use the Fluent theme's solid neutral background instead.
+    -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Appearance.DisableFluentThemeWindowBackdrop" Value="true" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- UseWPF drops the implicit System.IO using (it clashes with WPF's Shapes.Path); this project uses no Shapes. -->
     <Using Include="System.IO" />
     <Using Include="DeskReminder.Ui" />

@@ -27,10 +27,8 @@ public sealed partial class MainWindow : Window
         ArgumentNullException.ThrowIfNull(icon);
         _service = service;
         _actions = actions;
-#pragma warning disable WPF0001 // Fluent theme (light/dark following Windows) is still marked experimental.
-        ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
         InitializeComponent();
+        UiTheme.Attach(this);
         Icon = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
         DataPath.Text = $"Data: {dataDirectory}";
         DataPath.ToolTip = dataDirectory;
