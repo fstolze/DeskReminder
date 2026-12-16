@@ -15,11 +15,11 @@ Tracks the release acceptance matrix from [specification §6](specification.md#r
 | A-07 | Tray, Exit, Start with Windows on and off, single instance, portable start on a clean PC | Partly | Not run | Partly verified |
 | A-08 | C-01 to C-06 with the real app; mouse and keyboard; mixed DPI | – | Not run | Not verified |
 | A-09 | No network traffic, no reminder text in diagnostics, no elevation, idle resources, 1,000 reminders | – | Measured | **Pass** (see notes) |
-| A-10 | P1 only: quick entry, custom recurrence, history and export | – | – | Not applicable (P1 not built) |
+| A-10 | P1 only: quick entry, custom recurrence, history and export | Selected days: pass | Not run | Partly built: selected days of the week only |
 
 ## What the automated tests cover
 
-The [tests project](../tests/DeskReminder.Tests) has 75 tests:
+The [tests project](../tests/DeskReminder.Tests) has 85 tests:
 
 - **A-01:** add, update, enable, disable and delete; validation of every field; next-time calculation for every schedule type; saving and reloading through a new engine and through real files (`ReminderEngineTests`, `JsonStateRepositoryTests`).
 - **A-02:** a due reminder appears within one 1-second tick; several due reminders are shown together in order; acknowledging one copy is harmless to repeat (`ReminderServiceTests`).
@@ -28,6 +28,7 @@ The [tests project](../tests/DeskReminder.Tests) has 75 tests:
 - **A-05:** popups held back while locked and shown on unlock; restart after the PC was off restores overdue and snoozed alerts; resume after sleep combines missed repeats (`ReminderServiceTests`).
 - **A-06:** damaged and structurally invalid files, recovery from backup with the damaged file kept, both files invalid blocks saving and leaves files untouched, failed save leaves the old file intact, invalid state never written, file with a byte-order mark, and the saved state is written before the popup shows it (`JsonStateRepositoryTests`, `ReminderServiceTests`).
 - **A-07, in part:** Start with Windows registration and status, including Task Manager's off switch and another copy's path (`StartupRegistrationTests`).
+- **A-10, selected days:** firing only on the chosen days, storing common sets in their simplest form (all days as daily, Monday to Friday as weekdays, one day as weekly), equal day sets treated as the same schedule so a title-only edit keeps an active alert, validation, and saving and reloading (`SelectedDaysTests`).
 
 ## A-09 measurements
 

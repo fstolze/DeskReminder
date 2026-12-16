@@ -46,6 +46,7 @@ internal static class Formatting
                     RecurrenceKind.Daily => $"Daily at {time}",
                     RecurrenceKind.Weekdays => $"Weekdays at {time}",
                     RecurrenceKind.Weekly => $"Every {CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(rec.WeeklyDay ?? DayOfWeek.Monday)} at {time}",
+                    RecurrenceKind.SelectedDays => $"{DayList(rec.EffectiveDays())} at {time}",
                     _ => "Repeats",
                 };
                 if (TimeResolver.TryFindZone(rec.TimeZoneId, out var zone) && zone!.Id != localZone.Id)
@@ -54,6 +55,19 @@ internal static class Formatting
             default:
                 return "";
         }
+    }
+
+    /// <summary>The days of the week in the order the user's culture starts its week, for example "Mon, Wed, Fri".</summary>
+    public static IReadOnlyList<DayOfWeek> WeekOrder()
+    {
+        var first = (int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+        return Enumerable.Range(0, 7).Select(i => (DayOfWeek)((first + i) % 7)).ToArray();
+    }
+
+    public static string DayList(IReadOnlyList<DayOfWeek> days)
+    {
+        var names = CultureInfo.CurrentCulture.DateTimeFormat;
+        return string.Join(", ", WeekOrder().Where(days.Contains).Select(names.GetAbbreviatedDayName));
     }
 
     public static string Minutes(int minutes) =>

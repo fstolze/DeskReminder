@@ -11,6 +11,7 @@ public static class Recurrence
             RecurrenceKind.Daily => true,
             RecurrenceKind.Weekdays => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday),
             RecurrenceKind.Weekly => schedule.WeeklyDay is { } day && date.DayOfWeek == day,
+            RecurrenceKind.SelectedDays => schedule.Days is { } days && days.Contains(date.DayOfWeek),
             _ => throw new ArgumentOutOfRangeException(nameof(schedule), schedule.Kind, "Unknown recurrence kind."),
         };
     }
@@ -21,6 +22,8 @@ public static class Recurrence
         ArgumentNullException.ThrowIfNull(schedule);
         if (schedule.Kind == RecurrenceKind.Weekly && schedule.WeeklyDay is null)
             throw new ArgumentException("A weekly schedule needs a day of the week.", nameof(schedule));
+        if (schedule.Kind == RecurrenceKind.SelectedDays && schedule.Days is not { Count: > 0 })
+            throw new ArgumentException("A selected-days schedule needs at least one day.", nameof(schedule));
 
         // Start a day early: a gap shift or a large offset can move an instant across the local date line.
         var date = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(afterUtc, zone).DateTime).AddDays(-1);

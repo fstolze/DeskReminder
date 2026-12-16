@@ -39,6 +39,8 @@ public static class StateValidator
                     if (!Enum.IsDefined(rec.Kind)) errors.Add($"{label}: unknown recurrence.");
                     if (rec.Kind == RecurrenceKind.Weekly && rec.WeeklyDay is null) errors.Add($"{label}: weekly without a day.");
                     if (rec.WeeklyDay is { } d && !Enum.IsDefined(d)) errors.Add($"{label}: unknown weekday.");
+                    if (rec.Kind == RecurrenceKind.SelectedDays && rec.Days is not { Count: > 0 }) errors.Add($"{label}: selected days without any day.");
+                    if (rec.Days is { } days && days.Any(day => !Enum.IsDefined(day))) errors.Add($"{label}: unknown weekday in selected days.");
                     if (string.IsNullOrWhiteSpace(rec.TimeZoneId)) errors.Add($"{label}: missing time zone.");
                     break;
             }

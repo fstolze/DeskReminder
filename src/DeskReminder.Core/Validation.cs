@@ -53,6 +53,10 @@ public static class ReminderRules
                     errors.Add("Choose a day of the week for a weekly reminder.");
                 else if (rec.WeeklyDay is { } d && !Enum.IsDefined(d))
                     errors.Add("Unknown day of the week.");
+                if (rec.Kind == RecurrenceKind.SelectedDays && rec.Days is not { Count: > 0 })
+                    errors.Add("Choose at least one day of the week.");
+                else if (rec.Days is { } days && days.Any(day => !Enum.IsDefined(day)))
+                    errors.Add("Unknown day of the week.");
                 if (string.IsNullOrWhiteSpace(rec.TimeZoneId) || !TimeResolver.TryFindZone(rec.TimeZoneId, out _))
                     errors.Add("Unknown time zone.");
                 break;

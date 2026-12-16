@@ -22,8 +22,8 @@ DeskReminder 0.1.0. Read this before relying on DeskReminder for anything import
 
 ## Scheduling
 
-- **Schedules supported in this version:** once at a date and time, once after a countdown (1 minute to 365 days), every day, weekdays (Monday to Friday), and once a week on one day.
-- **Not yet supported** (planned as later enhancements): several chosen days, intervals such as "every 2 weeks", typed phrases such as "tomorrow at 9", sounds, changing the snooze options, history, and import or export.
+- **Schedules supported in this version:** once at a date and time, once after a countdown (1 minute to 365 days), every day, and on chosen days of the week (any combination, at one time of day).
+- **Not yet supported** (planned as later enhancements): intervals such as "every 2 weeks", different times on different days, typed phrases such as "tomorrow at 9", sounds, changing the snooze options, history, and import or export.
 - **Time zones:** a repeating reminder stays tied to the time zone it was created in. If you travel, it keeps firing at its original local time (for example, 9:00 New York time), shown converted to your current local time. Whether it should instead follow local time while travelling is still an open decision.
 - **Daylight saving time:** a repeating reminder whose time doesn't exist on the spring-forward day (for example 2:30 AM) appears at the first valid time after the gap. A repeating time that happens twice on the fall-back day appears once, at the first of the two. One-time reminders at such times must be adjusted, or you're asked which of the two times you mean.
 

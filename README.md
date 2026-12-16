@@ -8,7 +8,7 @@ DeskReminder runs entirely on your PC. It needs no account, no internet connecti
 
 ## Features
 
-- **Flexible reminders.** Once at a date and time, once after a countdown, every day, on weekdays, or once a week. The editor shows when a reminder will next appear before you save it.
+- **Flexible reminders.** Once at a date and time, once after a countdown, every day, or on any days of the week you tick (for example Monday, Wednesday and Friday). The editor shows when a reminder will next appear before you save it.
 - **Popups you notice, but that don't interrupt.** They stay on top of other windows, including full-screen apps, without taking your keyboard focus, so your typing goes where you meant it to go.
 - **Nothing silently disappears.** Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup doesn't dismiss anything, and several due reminders share one popup.
 - **Your choice of monitor.** Popups can appear on the monitor you're working on, the primary monitor, or all monitors.

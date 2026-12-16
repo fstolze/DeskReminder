@@ -10,10 +10,10 @@ namespace DeskReminder.Windows;
 /// </summary>
 internal sealed class EditorForm : Form
 {
-    private enum Kind { At, After, Daily, Weekdays, Weekly }
+    private enum Kind { At, After, Daily, Days }
 
     private static readonly string[] KindLabels =
-        ["Once, at a date and time", "Once, after a countdown", "Every day", "Weekdays (Monday to Friday)", "Once a week"];
+        ["Once, at a date and time", "Once, after a countdown", "Every day", "On selected days of the week"];
 
     private readonly ReminderService _service;
     private readonly string _recurringZoneId;
@@ -25,7 +25,8 @@ internal sealed class EditorForm : Form
     private readonly NumericUpDown _days = new() { Maximum = 365 };
     private readonly NumericUpDown _hours = new() { Maximum = 23 };
     private readonly NumericUpDown _minutes = new() { Maximum = 59 };
-    private readonly ComboBox _weekday = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly FlowLayoutPanel _dayPanel = new() { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
+    private readonly List<CheckBox> _dayBoxes = [];
     private readonly ComboBox _offset = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly Label _preview = new() { AutoSize = true };
     private readonly Label _errors = new() { AutoSize = true, ForeColor = Color.DarkRed };
@@ -59,12 +60,22 @@ internal sealed class EditorForm : Form
         _time.CustomFormat = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern;
         _time.Width = LogicalToDeviceUnits(120);
         foreach (var n in new[] { _days, _hours, _minutes }) n.Width = LogicalToDeviceUnits(60);
-        for (var d = 0; d < 7; d++)
+        var dayNames = CultureInfo.CurrentCulture.DateTimeFormat;
+        foreach (var day in Formatting.WeekOrder())
         {
-            var day = (DayOfWeek)(((int)CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek + d) % 7);
-            _weekday.Items.Add(new DayItem(day));
+            var box = new CheckBox
+            {
+                Text = dayNames.GetAbbreviatedDayName(day),
+                AccessibleName = dayNames.GetDayName(day),
+                Tag = day,
+                AutoSize = true,
+                UseMnemonic = false,
+                Margin = new Padding(0, 4, LogicalToDeviceUnits(6), 0),
+            };
+            box.CheckedChanged += (_, _) => UpdatePreview();
+            _dayBoxes.Add(box);
+            _dayPanel.Controls.Add(box);
         }
-        _weekday.Width = LogicalToDeviceUnits(200);
         _offset.Width = wide;
         _preview.MaximumSize = new Size(wide, 0);
         _errors.MaximumSize = new Size(wide, 0);
@@ -81,7 +92,7 @@ internal sealed class EditorForm : Form
         AddRow(grid, "Da&te:", _date);
         AddRow(grid, "Ti&me:", _time);
         AddRow(grid, "&Countdown:", countdown);
-        AddRow(grid, "Da&y:", _weekday);
+        AddRow(grid, "Da&ys:", _dayPanel);
         AddRow(grid, "Which &one:", _offset);
         AddRow(grid, "", _preview);
         AddRow(grid, "", _errors);
@@ -99,7 +110,7 @@ internal sealed class EditorForm : Form
 
         Prefill(existing);
 
-        foreach (var c in new Control[] { _kind, _date, _time, _days, _hours, _minutes, _weekday, _offset })
+        foreach (var c in new Control[] { _kind, _date, _time, _days, _hours, _minutes, _offset })
         {
             switch (c)
             {
@@ -134,7 +145,7 @@ internal sealed class EditorForm : Form
         _date.Value = suggested;
         _time.Value = suggested;
         _minutes.Value = 15;
-        _weekday.SelectedItem = _weekday.Items.Cast<DayItem>().First(d => d.Day == now.DayOfWeek);
+        SetCheckedDays([now.DayOfWeek]);
 
         switch (existing?.Schedule)
         {
@@ -148,14 +159,10 @@ internal sealed class EditorForm : Form
                 _time.Value = local;
                 break;
             case RecurringSchedule rec:
-                _kind.SelectedIndex = rec.Kind switch
-                {
-                    RecurrenceKind.Daily => (int)Kind.Daily,
-                    RecurrenceKind.Weekdays => (int)Kind.Weekdays,
-                    _ => (int)Kind.Weekly,
-                };
+                // Weekdays, weekly and selected-days reminders are all edited as a set of day checkboxes.
+                _kind.SelectedIndex = rec.Kind == RecurrenceKind.Daily ? (int)Kind.Daily : (int)Kind.Days;
+                if (rec.Kind != RecurrenceKind.Daily) SetCheckedDays(rec.EffectiveDays());
                 _time.Value = DateTime.Today.Add(rec.TimeOfDay.ToTimeSpan());
-                if (rec.WeeklyDay is { } day) _weekday.SelectedItem = _weekday.Items.Cast<DayItem>().First(d => d.Day == day);
                 break;
         }
         _title.Text = existing.Title;
@@ -168,9 +175,17 @@ internal sealed class EditorForm : Form
         SetRowVisible(_date, kind == Kind.At);
         SetRowVisible(_time, kind != Kind.After);
         SetRowVisible(_labels.Keys.OfType<FlowLayoutPanel>().First(), kind == Kind.After);
-        SetRowVisible(_weekday, kind == Kind.Weekly);
+        SetRowVisible(_dayPanel, kind == Kind.Days);
         UpdatePreview();
     }
+
+    private void SetCheckedDays(IReadOnlyCollection<DayOfWeek> days)
+    {
+        foreach (var box in _dayBoxes) box.Checked = days.Contains((DayOfWeek)box.Tag!);
+    }
+
+    private List<DayOfWeek> CheckedDays() =>
+        _dayBoxes.Where(b => b.Checked).Select(b => (DayOfWeek)b.Tag!).ToList();
 
     private void SetRowVisible(Control control, bool visible)
     {
@@ -244,16 +259,20 @@ internal sealed class EditorForm : Form
                 }
                 return ReminderRules.FromRelative(_service.UtcNow, duration);
 
+            case Kind.Daily:
+                SetRowVisible(_offset, false);
+                return new RecurringSchedule(RecurrenceKind.Daily, time, _recurringZoneId);
+
             default:
                 SetRowVisible(_offset, false);
-                var kind = SelectedKind switch
+                var days = CheckedDays();
+                if (days.Count == 0)
                 {
-                    Kind.Daily => RecurrenceKind.Daily,
-                    Kind.Weekdays => RecurrenceKind.Weekdays,
-                    _ => RecurrenceKind.Weekly,
-                };
-                var day = kind == RecurrenceKind.Weekly ? (_weekday.SelectedItem as DayItem)?.Day : null;
-                return new RecurringSchedule(kind, time, _recurringZoneId, day);
+                    problem = "Choose at least one day.";
+                    return null;
+                }
+                // Stored in its simplest form, e.g. Monday to Friday as "Weekdays", one day as "Weekly".
+                return RecurringSchedule.ForDays(days, time, _recurringZoneId);
         }
     }
 
@@ -281,11 +300,6 @@ internal sealed class EditorForm : Form
     {
         if (disposing) _tick.Dispose();
         base.Dispose(disposing);
-    }
-
-    private sealed record DayItem(DayOfWeek Day)
-    {
-        public override string ToString() => CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(Day);
     }
 
     private sealed record OffsetItem(TimeSpan Offset, bool First)

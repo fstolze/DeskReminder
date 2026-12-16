@@ -19,6 +19,8 @@ public enum RecurrenceKind
     Daily,
     Weekdays,
     Weekly,
+    /// <summary>Any set of days of the week, held in <see cref="RecurringSchedule.Days"/>.</summary>
+    SelectedDays,
 }
 
 /// <summary>
@@ -26,7 +28,58 @@ public enum RecurrenceKind
 /// even if the host later moves to another zone (spec §3 "Recurring schedule").
 /// </summary>
 /// <param name="WeeklyDay">Required for <see cref="RecurrenceKind.Weekly"/>; ignored otherwise.</param>
-public sealed record RecurringSchedule(RecurrenceKind Kind, TimeOnly TimeOfDay, string TimeZoneId, DayOfWeek? WeeklyDay = null) : Schedule;
+/// <param name="Days">Required (at least one day) for <see cref="RecurrenceKind.SelectedDays"/>; ignored otherwise.</param>
+public sealed record RecurringSchedule(
+    RecurrenceKind Kind,
+    TimeOnly TimeOfDay,
+    string TimeZoneId,
+    DayOfWeek? WeeklyDay = null,
+    IReadOnlyList<DayOfWeek>? Days = null) : Schedule
+{
+    private static readonly DayOfWeek[] MondayToFriday =
+        [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
+
+    /// <summary>Stored sorted (Sunday first) and without duplicates.</summary>
+    public IReadOnlyList<DayOfWeek>? Days { get; init; } = Days?.Distinct().Order().ToArray();
+
+    /// <summary>
+    /// A schedule for the given days, stored in its simplest form: all seven days become Daily, Monday to
+    /// Friday becomes Weekdays, a single day becomes Weekly, anything else SelectedDays.
+    /// </summary>
+    public static RecurringSchedule ForDays(IEnumerable<DayOfWeek> days, TimeOnly timeOfDay, string timeZoneId)
+    {
+        ArgumentNullException.ThrowIfNull(days);
+        var set = days.Distinct().Order().ToArray();
+        if (set.Length == 0) throw new ArgumentException("Choose at least one day.", nameof(days));
+        if (set.Length == 7) return new RecurringSchedule(RecurrenceKind.Daily, timeOfDay, timeZoneId);
+        if (set.SequenceEqual(MondayToFriday)) return new RecurringSchedule(RecurrenceKind.Weekdays, timeOfDay, timeZoneId);
+        if (set.Length == 1) return new RecurringSchedule(RecurrenceKind.Weekly, timeOfDay, timeZoneId, set[0]);
+        return new RecurringSchedule(RecurrenceKind.SelectedDays, timeOfDay, timeZoneId, Days: set);
+    }
+
+    /// <summary>The days of the week this schedule fires on, whatever its kind.</summary>
+    public IReadOnlyList<DayOfWeek> EffectiveDays() => Kind switch
+    {
+        RecurrenceKind.Daily => Enum.GetValues<DayOfWeek>(),
+        RecurrenceKind.Weekdays => MondayToFriday,
+        RecurrenceKind.Weekly => WeeklyDay is { } day ? [day] : [],
+        RecurrenceKind.SelectedDays => Days ?? [],
+        _ => [],
+    };
+
+    // Value equality including the day list (a record compares lists by reference), so an unchanged schedule
+    // is recognised as unchanged when a reminder is edited or reloaded.
+    public bool Equals(RecurringSchedule? other) =>
+        other is not null &&
+        Kind == other.Kind &&
+        TimeOfDay == other.TimeOfDay &&
+        string.Equals(TimeZoneId, other.TimeZoneId, StringComparison.Ordinal) &&
+        WeeklyDay == other.WeeklyDay &&
+        (Days ?? []).SequenceEqual(other.Days ?? []);
+
+    public override int GetHashCode() =>
+        HashCode.Combine(Kind, TimeOfDay, TimeZoneId, WeeklyDay, (Days ?? []).Aggregate(0, (mask, d) => mask | (1 << (int)d)));
+}
 
 public sealed record Reminder
 {
