@@ -95,11 +95,11 @@ internal sealed class EditorForm : Form
         AddRow(grid, "&Title:", _title);
         AddRow(grid, "N&ote:", _note);
         AddRow(grid, "&When:", _kind);
-        AddRow(grid, "Da&te:", _date);
+        AddRow(grid, "D&ate:", _date);
         AddRow(grid, "Ti&me:", _time);
         AddRow(grid, "&Countdown:", countdown);
         AddRow(grid, "Da&ys:", _dayPanel);
-        AddRow(grid, "Which &one:", _offset);
+        AddRow(grid, "W&hich one:", _offset);
         AddRow(grid, "", _preview);
         AddRow(grid, "", _errors);
         _labels[_errors].Visible = false;
