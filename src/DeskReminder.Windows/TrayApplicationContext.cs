@@ -21,6 +21,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     private readonly RegisteredWaitHandle? _activationWait;
     private MainWindow? _main;
     private SettingsWindow? _settings;
+    private TrayMenu? _trayMenu;
     private bool _disposed;
 
     public TrayApplicationContext(AppOptions options, EventWaitHandle activate)
@@ -30,6 +31,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         _ = _invoker.Handle; // marshal target for events raised on other threads
 
         _diagnostics = new DiagnosticLog(Path.Combine(options.DataDirectory, "logs"));
+        MessageDialog.AppIcon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+            _icon.Handle, System.Windows.Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
         _presenter = new AlertPresenter(ShowProblem, _diagnostics);
         var repository = new JsonStateRepository(options.DataDirectory);
         _service = new ReminderService(repository, TimeProvider.System, _presenter, _diagnostics);
@@ -39,16 +42,16 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         _diagnostics.Write("app.start", $"version={Application.ProductVersion} isolated={options.IsolatedDataDirectory}");
         if (load.Status == LoadStatus.Failed)
         {
-            var open = MessageBox.Show(
-                $"{load.Message}\n\nOpen the folder now?",
-                "DeskReminder can't start", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
-            if (open == DialogResult.Yes) OpenFolder(repository.Directory);
+            if (MessageDialog.Show(IntPtr.Zero, MessageKind.Error, "DeskReminder can't start", load.Message ?? "",
+                    "Open data folder", "Close"))
+                OpenFolder(repository.Directory);
             return;
         }
 
         _tray.Icon = _icon;
         _tray.Text = options.IsolatedDataDirectory ? "DeskReminder (separate data)" : "DeskReminder";
-        _tray.ContextMenuStrip = BuildTrayMenu();
+        _trayMenu = BuildTrayMenu();
+        _tray.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) _trayMenu.ShowAtCursor(); };
         _tray.DoubleClick += (_, _) => ShowMain();
         _tray.Visible = true;
 
@@ -68,7 +71,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         UpdateTrayText();
 
         if (load.Status == LoadStatus.RecoveredFromBackup)
-            MessageBox.Show(load.Message, "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Show(IntPtr.Zero, MessageKind.Warning, "Reminders restored from the backup", load.Message ?? "");
         if (!options.StartHidden) ShowMain();
     }
 
@@ -106,7 +109,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
             return existing is null
                 ? Try(editorWindow, () => _service.Add(draft))
                 : TryWithConfirmation(editorWindow, confirm => _service.Update(existing.Id, draft, confirm),
-                    "This reminder has an alert showing or snoozed. Saving the new schedule will cancel that alert. Continue?");
+                    "Cancel the alert?", "This reminder has an alert showing or snoozed. Saving the new schedule cancels that alert.",
+                    "Save and cancel alert");
         });
         editor.ShowDialog(owner?.Handle ?? IntPtr.Zero);
     }
@@ -115,11 +119,11 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     {
         var reminder = _service.Engine.Get(id);
         var active = _service.Engine.HasActiveOccurrence(id);
-        var question = active
-            ? $"Delete \"{reminder.Title}\"? Its alert that is showing or snoozed will also be cancelled."
-            : $"Delete \"{reminder.Title}\"?";
-        if (MessageBox.Show(owner, question, "Delete reminder", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        var body = active
+            ? "Its alert that is showing or snoozed will also be cancelled. This can't be undone."
+            : "This can't be undone.";
+        if (!MessageDialog.Show(owner?.Handle ?? IntPtr.Zero, MessageKind.Question, $"Delete \u201C{reminder.Title}\u201D?", body,
+                "Delete", "Cancel", secondaryIsDefault: true)) return;
         Try(owner, () => _service.Delete(id, confirmCancelActive: true));
     }
 
@@ -127,7 +131,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     {
         var reminder = _service.Engine.Get(id);
         TryWithConfirmation(owner, confirm => _service.SetEnabled(id, !reminder.Enabled, confirm),
-            $"\"{reminder.Title}\" has an alert showing or snoozed. Pausing it will cancel that alert. Continue?");
+            $"Pause \u201C{reminder.Title}\u201D?", "It has an alert showing or snoozed. Pausing it cancels that alert.", "Pause");
     }
 
     public void ShowSettings(IWin32Window? owner)
@@ -160,10 +164,9 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
 
     public void Exit()
     {
-        var answer = MessageBox.Show(
-            "Exit DeskReminder?\n\nReminders won't appear until you start DeskReminder again.",
-            "DeskReminder", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
-        if (answer != DialogResult.Yes) return;
+        if (!MessageDialog.Show(IntPtr.Zero, MessageKind.Warning, "Exit DeskReminder?",
+                "Reminders won't appear until you start DeskReminder again.", "Exit", "Keep running", secondaryIsDefault: true))
+            return;
         _diagnostics.Write("app.exit");
         ExitThread();
     }
@@ -176,18 +179,15 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
 
     // ---- Helpers ------------------------------------------------------------------------------
 
-    private ContextMenuStrip BuildTrayMenu()
-    {
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("New reminder…", null, (_, _) => NewReminder(null));
-        var upcoming = menu.Items.Add("Upcoming reminders", null, (_, _) => ShowMain());
-        upcoming.Font = new Font(upcoming.Font, FontStyle.Bold);
-        menu.Items.Add("Settings…", null, (_, _) => ShowSettings(null));
-        menu.Items.Add("Test popup (15 s)", null, (_, _) => ScheduleTestPopup());
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => Exit());
-        return menu;
-    }
+    private TrayMenu BuildTrayMenu() => new(
+    [
+        new("Upcoming reminders", ShowMain, IsDefault: true, Glyph: "\uE8FD"),
+        new("New reminder…", () => NewReminder(null), Glyph: "\uE710"),
+        new("Settings…", () => ShowSettings(null), Glyph: "\uE713"),
+        new("Test popup in 15 seconds", ScheduleTestPopup, Glyph: "\uE768"),
+        TrayMenuItem.Separator,
+        new("Exit", Exit, Glyph: "\uE7E8"),
+    ]);
 
     private static bool Try(IWin32Window? owner, Action action)
     {
@@ -198,17 +198,17 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         }
         catch (ReminderValidationException ex)
         {
-            MessageBox.Show(owner, string.Join(Environment.NewLine, ex.Errors), "Check the reminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageDialog.Show(owner?.Handle ?? IntPtr.Zero, MessageKind.Warning, "Check the reminder", string.Join(Environment.NewLine, ex.Errors));
         }
         catch (KeyNotFoundException)
         {
-            MessageBox.Show(owner, "That reminder no longer exists.", "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageDialog.Show(owner?.Handle ?? IntPtr.Zero, MessageKind.Information, "That reminder no longer exists", "It may have been deleted in the meantime.");
             return true;
         }
         return false;
     }
 
-    private static bool TryWithConfirmation(IWin32Window? owner, Action<bool> action, string question)
+    private static bool TryWithConfirmation(IWin32Window? owner, Action<bool> action, string heading, string body, string confirm)
     {
         try
         {
@@ -216,8 +216,8 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
         }
         catch (ConfirmationRequiredException)
         {
-            if (MessageBox.Show(owner, question, "DeskReminder", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
-                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
+            if (!MessageDialog.Show(owner?.Handle ?? IntPtr.Zero, MessageKind.Question, heading, body, confirm, "Cancel",
+                    secondaryIsDefault: true)) return false;
             return Try(owner, () => action(true));
         }
     }
@@ -285,7 +285,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
             _activationWait?.Unregister(null);
             _timer.Dispose();
             _tray.Visible = false;
-            _tray.ContextMenuStrip?.Dispose();
+            _trayMenu?.Close();
             _tray.Dispose();
             _presenter.Dispose();
             _main?.CloseForExit();

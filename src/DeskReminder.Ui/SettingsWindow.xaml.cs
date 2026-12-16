@@ -100,8 +100,7 @@ public sealed partial class SettingsWindow : Window
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
             {
-                MessageBox.Show(this, $"DeskReminder couldn't change the startup setting: {ex.Message}", "DeskReminder",
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageDialog.Show(this, MessageKind.Warning, "Start with Windows couldn't be changed", ex.Message);
                 ShowStartupStatus();
                 return;
             }

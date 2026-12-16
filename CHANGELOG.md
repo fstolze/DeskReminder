@@ -8,7 +8,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
 
 ### Added
 
-- **Tray app.** The amber clock icon with New reminder, Upcoming reminders, Settings, Test popup and Exit. Exit warns that reminders stop until DeskReminder is started again.
+- **Tray app.** The amber clock icon, with a menu for Upcoming reminders, New reminder, Settings, Test popup and Exit. Exit warns that reminders stop until DeskReminder is started again.
 - **Reminders.**
   - Create, edit, pause, resume and delete reminders, with a title (up to 200 characters) and an optional note (up to 2,000).
   - Schedules: **Once** at a date and time, **Countdown** (in days, hours and minutes), or **Repeat** on chosen days of the week (round day toggles with Weekdays, Weekend and Every day shortcuts). Quick picks fill in common times and countdowns, times can be typed freely ("9:30", "2:15 PM", "1430", "9p"), and the editor shows the next time before you save.
@@ -22,7 +22,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
   - Can appear on the active window's monitor, the primary monitor, or all monitors.
   - Optional compatibility mode that re-asserts the on-top position shortly after showing.
 - **Reminder list.** Reminders grouped by when they're next due (showing now, today, tomorrow, later, done, paused), with search, the next time and how long until it, and times under an hour highlighted. Follows the Windows light or dark setting. Keyboard: Enter edits, Delete deletes, Ctrl+N creates, Ctrl+F searches.
-- **Settings** for where popups appear, the on-top compatibility option, Start with Windows (with its real status) and the diagnostic log, plus a test popup and shortcuts to the log and data folders. The list, editor and settings follow the Windows light or dark setting, with DeskReminder's amber accent.
+- **Messages** in the same style as the windows, with buttons that say what they do (for example **Delete** and **Cancel**, or **Exit** and **Keep running**); for risky actions the safe choice is the default., the on-top compatibility option, Start with Windows (with its real status) and the diagnostic log, plus a test popup and shortcuts to the log and data folders. The list, editor, settings, messages and tray menu follow the Windows light or dark setting, with DeskReminder's amber accent.
 - **Missed reminders.** Reminders missed while the PC was off, asleep, locked or not running appear when you're back, marked overdue. Missed repeats of the same reminder are combined into one alert with a count.
 - **Daylight saving and time zones.** DST changes are handled. Repeating reminders stay tied to the time zone they were created in.
 - **Reliable storage.** Each change is saved before it's shown. A backup copy is kept, damaged files are set aside, and both files being unreadable stops startup instead of silently starting empty.
