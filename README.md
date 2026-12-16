@@ -74,10 +74,11 @@ To try changes without touching your own reminders, add `-- --data-dir <folder>`
 |---|---|
 | `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert states and scheduling policy. No UI or Windows dependencies; the clock is injected, so time-based behavior is fully testable. |
 | `src/DeskReminder.Infrastructure` | JSON storage with atomic writes and backup recovery, Start with Windows registration, the diagnostic log, and `ReminderService`, the app's single update loop (saves before showing, handles lock, resume and clock changes). |
-| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: tray icon, reminder list, editor, settings and popups. |
-| `tests/DeskReminder.Tests` | Unit and integration tests for Core and Infrastructure. |
+| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: tray icon, single instance, editor and settings (still WinForms), and wiring for the WPF windows. |
+| `src/DeskReminder.Ui` | The redesigned WPF windows, shown from the tray app: the alert popup and the reminder list. |
+| `tests/DeskReminder.Tests` | Unit and integration tests for Core and Infrastructure, and the view logic of the WPF windows. |
 | `scripts/` | Release packaging and release-notes scripts. |
-| `poc/DeskReminder.Poc` | The early prototype that tested popup behavior over Citrix. It isn't part of the app. |
+| `poc/DeskReminder.Poc`, `poc/DeskReminder.WpfPoc` | The prototypes that tested popup behavior over Citrix, first in WinForms, then in WPF. They aren't part of the app. |
 
 ### Packaging
 

@@ -9,7 +9,7 @@ namespace DeskReminder.Windows;
 /// Owns the tray icon, the 1-second service loop, Windows lifecycle events and the windows. Everything runs
 /// on the UI thread, which serializes all service calls (spec §4).
 /// </summary>
-internal sealed class TrayApplicationContext : ApplicationContext
+internal sealed class TrayApplicationContext : ApplicationContext, IReminderActions
 {
     private readonly Control _invoker = new();
     private readonly Icon _icon = AppIcon.Create();
@@ -19,7 +19,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     private readonly AlertPresenter _presenter;
     private readonly ReminderService _service;
     private readonly RegisteredWaitHandle? _activationWait;
-    private MainForm? _main;
+    private MainWindow? _main;
     private SettingsForm? _settings;
     private bool _disposed;
 
@@ -80,12 +80,18 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     public void ShowMain()
     {
-        if (_main is null || _main.IsDisposed)
-        {
-            _main = new MainForm(_service, this, _icon);
-        }
+        _main ??= new MainWindow(_service, this, _icon, Options.DataDirectory);
         _main.ShowAndActivate();
     }
+
+    // The WPF list window passes its handle; WinForms dialogs and message boxes are owned by it.
+    void IReminderActions.NewReminder(IntPtr owner) => NewReminder(OwnerWindow.From(owner));
+    void IReminderActions.EditReminder(Guid id, IntPtr owner) => EditReminder(id, OwnerWindow.From(owner));
+    void IReminderActions.DeleteReminder(Guid id, IntPtr owner) => DeleteReminder(id, OwnerWindow.From(owner));
+    void IReminderActions.ToggleEnabled(Guid id, IntPtr owner) => ToggleEnabled(id, OwnerWindow.From(owner));
+    void IReminderActions.ShowSettings(IntPtr owner) => ShowSettings(OwnerWindow.From(owner));
+    void IReminderActions.ScheduleTestPopup() => ScheduleTestPopup();
+    void IReminderActions.OpenDataFolder() => OpenFolder(Options.DataDirectory);
 
     public void NewReminder(IWin32Window? owner) => EditReminder(null, owner);
 
@@ -120,7 +126,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
     {
         var reminder = _service.Engine.Get(id);
         TryWithConfirmation(owner, confirm => _service.SetEnabled(id, !reminder.Enabled, confirm),
-            $"\"{reminder.Title}\" has an alert showing or snoozed. Disabling it will cancel that alert. Continue?");
+            $"\"{reminder.Title}\" has an alert showing or snoozed. Pausing it will cancel that alert. Continue?");
     }
 
     public void ShowSettings(IWin32Window? owner)
@@ -276,10 +282,18 @@ internal sealed class TrayApplicationContext : ApplicationContext
             _tray.ContextMenuStrip?.Dispose();
             _tray.Dispose();
             _presenter.Dispose();
-            _main?.Dispose();
+            _main?.CloseForExit();
             _invoker.Dispose();
             _icon.Dispose();
         }
         base.Dispose(disposing);
     }
+}
+
+/// <summary>Wraps a window handle so WinForms dialogs can be owned by a WPF window.</summary>
+internal sealed class OwnerWindow(IntPtr handle) : IWin32Window
+{
+    public IntPtr Handle { get; } = handle;
+
+    public static IWin32Window? From(IntPtr handle) => handle == IntPtr.Zero ? null : new OwnerWindow(handle);
 }

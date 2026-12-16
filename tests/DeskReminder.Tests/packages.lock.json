@@ -1,7 +1,7 @@
 {
   "version": 1,
   "dependencies": {
-    "net10.0": {
+    "net10.0-windows7.0": {
       "coverlet.collector": {
         "type": "Direct",
         "requested": "[6.0.4, )",
@@ -106,6 +106,13 @@
         "type": "Project",
         "dependencies": {
           "DeskReminder.Core": "[1.0.0, )"
+        }
+      },
+      "deskreminder.ui": {
+        "type": "Project",
+        "dependencies": {
+          "DeskReminder.Core": "[1.0.0, )",
+          "DeskReminder.Infrastructure": "[1.0.0, )"
         }
       }
     }

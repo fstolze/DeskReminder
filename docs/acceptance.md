@@ -2,7 +2,7 @@
 
 Tracks the release acceptance matrix from [specification §6](specification.md#release-acceptance-matrix) for version 0.1.0. A release needs every P0 row to pass. "Automated" means covered by the test suite (`dotnet test`, which also runs in CI). "Manual" means a person has to do it on a real PC.
 
-**Overall status: not ready.** The automated parts and the A-09 measurements pass. The manual checks haven't been run on the real app yet.
+**Overall status: not ready.** The automated parts pass. The A-09 measurements pass except memory with the WPF list open (153 MB against a 100 MB target). The manual checks haven't been run on the real app yet.
 
 | ID | What | Automated | Manual | Status |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Tracks the release acceptance matrix from [specification §6](specification.md#r
 | A-06 | Failed or interrupted save, damaged main file, recovery from backup; never silently replaced; no replays | Pass | Not needed | **Pass** |
 | A-07 | Tray, Exit, Start with Windows on and off, single instance, portable start on a clean PC | Partly | Not run | Partly verified |
 | A-08 | C-01 to C-06 with the real app; mouse and keyboard; mixed DPI | – | Not run | Not verified |
-| A-09 | No network traffic, no reminder text in diagnostics, no elevation, idle resources, 1,000 reminders | – | Measured | **Pass** (see notes) |
+| A-09 | No network traffic, no reminder text in diagnostics, no elevation, idle resources, 1,000 reminders | – | Measured | **Partly met:** memory with the list open is over target (see notes) |
 | A-10 | P1 only: quick entry, custom recurrence, history and export | Selected days: pass | Not run | Partly built: selected days of the week only |
 
 ## What the automated tests cover
@@ -36,9 +36,9 @@ Measured on 2026-12-16 on the development PC (Windows 11, 12 logical CPUs). I ra
 
 | Check | Result | Target |
 |---|---|---|
-| Idle CPU over 60 s, in the tray | 0.017 % of the machine (0.21 % of one core) | under 1 % |
-| Memory, idle in the tray | 61 MB working set (18 MB private) | under 100 MB |
-| Memory with the list of 1,000 open | 76 MB working set | under 100 MB |
+| Idle CPU over 60 s, in the tray | 0.017 % of the machine (0.21 % of one core); 0.04 % with the list open | under 1 % |
+| Memory, idle in the tray | 64 MB working set (19 MB private) | under 100 MB |
+| Memory with the list of 1,000 open | 153 MB working set with the WPF list (76 MB with the earlier WinForms list) | under 100 MB: **not met** |
 | List of 1,000 reminders opened | about 1 s, including starting the second process that asks for it | no noticeable lag |
 | Network | 0 TCP connections and 0 UDP endpoints, checked idle and with the list open | none |
 | Diagnostics content | With diagnostics on, a reminder titled and noted with marker text was shown: the log held only event names, keys and timings, and no marker text | no reminder text |
@@ -47,6 +47,7 @@ Measured on 2026-12-16 on the development PC (Windows 11, 12 logical CPUs). I ra
 
 Notes:
 - **Network:** checked with open-connection snapshots, not a packet capture. The code contains no networking calls.
+- **WPF list, re-measured 2026-12-16:** WPF's GPU rendering added about 300 MB on this PC (Intel Iris Xe), the same with 6 reminders as with 1,000. The app now renders its WPF windows in software, which brought the list from 371 MB to 153 MB with no visible difference. The rest is WPF itself; the list only creates the rows on screen. The user accepted 153 MB on 2026-12-16.
 - **Measurement fix:** the first attempt found a real bug. A `state.json` with a UTF-8 byte-order mark couldn't be loaded. It's fixed, and a test covers it.
 
 ## Manual checks still needed

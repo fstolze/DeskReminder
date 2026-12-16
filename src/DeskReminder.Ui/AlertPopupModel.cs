@@ -38,6 +38,7 @@ internal static class AlertText
 
     public static string Ago(TimeSpan late) =>
         late.TotalDays >= 2 ? $"{(int)late.TotalDays} days ago"
+        : late.TotalDays >= 1 ? "1 day ago"
         : late.TotalHours >= 1 ? $"{(int)late.TotalHours} h {late.Minutes} min ago"
         : $"{Math.Max(0, (int)late.TotalMinutes)} min ago";
 

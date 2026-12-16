@@ -1,10 +1,10 @@
 using System.Globalization;
 using DeskReminder.Core;
 
-namespace DeskReminder.Windows;
+namespace DeskReminder.Ui;
 
 /// <summary>User-facing text for times and schedules, in the host's local zone and culture.</summary>
-internal static class Formatting
+public static class Formatting
 {
     public static string When(DateTimeOffset utc, TimeZoneInfo zone, DateTimeOffset nowUtc)
     {

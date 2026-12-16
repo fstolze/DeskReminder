@@ -33,6 +33,9 @@ internal static class Program
         try
         {
             ApplicationConfiguration.Initialize();
+            // WPF windows render in software: GPU rendering made the process commit about 300 MB more (measured
+            // on Intel Iris Xe) for a UI that gains nothing from it. Over Citrix and RDP WPF uses software anyway.
+            System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
             var options = new AppOptions(
                 StartHidden: args.Any(a => string.Equals(a, "--tray", StringComparison.OrdinalIgnoreCase)),
                 DataDirectory: dataDir ?? JsonStateRepository.DefaultDirectory,

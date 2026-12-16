@@ -10,7 +10,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
 
 - **Tray app.** The amber clock icon with New reminder, Upcoming reminders, Settings, Test popup and Exit. Exit warns that reminders stop until DeskReminder is started again.
 - **Reminders.**
-  - Create, edit, enable, disable and delete reminders, with a title (up to 200 characters) and an optional note (up to 2,000).
+  - Create, edit, pause, resume and delete reminders, with a title (up to 200 characters) and an optional note (up to 2,000).
   - Schedules: once at a date and time, once after a countdown, every day, or on selected days of the week, chosen with a row of day checkboxes (for example Monday, Wednesday and Friday). The editor shows the next time before you save.
 - **Popups.**
   - Stay on top of other windows, including full-screen Citrix, without taking keyboard focus.
@@ -21,6 +21,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
   - Several due reminders share one popup. The most urgent one is shown in full, and the others as compact rows with their own snooze and Done buttons. Click a row to open it. After four rows, the rest are behind "N more". Snooze all snoozes every reminder at once.
   - Can appear on the active window's monitor, the primary monitor, or all monitors.
   - Optional compatibility mode that re-asserts the on-top position shortly after showing.
+- **Reminder list.** Reminders grouped by when they're next due (showing now, today, tomorrow, later, done, paused), with search, the next time and how long until it, and times under an hour highlighted. Follows the Windows light or dark setting. Keyboard: Enter edits, Delete deletes, Ctrl+N creates, Ctrl+F searches.
 - **Missed reminders.** Reminders missed while the PC was off, asleep, locked or not running appear when you're back, marked overdue. Missed repeats of the same reminder are combined into one alert with a count.
 - **Daylight saving and time zones.** DST changes are handled. Repeating reminders stay tied to the time zone they were created in.
 - **Reliable storage.** Each change is saved before it's shown. A backup copy is kept, damaged files are set aside, and both files being unreadable stops startup instead of silently starting empty.

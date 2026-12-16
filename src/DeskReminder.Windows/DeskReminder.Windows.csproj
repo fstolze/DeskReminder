@@ -21,6 +21,7 @@
   <ItemGroup>
     <!-- UseWPF drops the implicit System.IO using (it clashes with WPF's Shapes.Path); this project uses no Shapes. -->
     <Using Include="System.IO" />
+    <Using Include="DeskReminder.Ui" />
   </ItemGroup>
 
   <ItemGroup>
