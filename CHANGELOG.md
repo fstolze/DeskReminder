@@ -11,7 +11,7 @@ First release candidate: the MVP from the [specification](docs/specification.md)
 - **Tray app.** The amber clock icon with New reminder, Upcoming reminders, Settings, Test popup and Exit. Exit warns that reminders stop until DeskReminder is started again.
 - **Reminders.**
   - Create, edit, pause, resume and delete reminders, with a title (up to 200 characters) and an optional note (up to 2,000).
-  - Schedules: once at a date and time, once after a countdown, every day, or on selected days of the week, chosen with a row of day checkboxes (for example Monday, Wednesday and Friday). The editor shows the next time before you save.
+  - Schedules: **Once** at a date and time, **Countdown** (in days, hours and minutes), or **Repeat** on chosen days of the week (round day toggles with Weekdays, Weekend and Every day shortcuts). Quick picks fill in common times and countdowns, times can be typed freely ("9:30", "2:15 PM", "1430", "9p"), and the editor shows the next time before you save.
 - **Popups.**
   - Stay on top of other windows, including full-screen Citrix, without taking keyboard focus.
   - Come back on top whenever another app comes to the front or an always-on-top window covers them, for example after the Citrix Desktop Viewer menu is used or Citrix is restored from minimized.

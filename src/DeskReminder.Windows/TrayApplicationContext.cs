@@ -98,16 +98,16 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     public void EditReminder(Guid? id, IWin32Window? owner)
     {
         var existing = id is { } value ? _service.Engine.Get(value) : null;
-        using var editor = new EditorForm(_service, existing, _icon);
-        while (editor.ShowDialog(owner) == DialogResult.OK)
+        // The editor stays open until saving succeeds; problems and confirmations are owned by the editor.
+        var editor = new EditorWindow(_service, existing, _icon, (draft, editorHandle) =>
         {
-            var draft = editor.Draft!;
-            var done = existing is null
-                ? Try(owner, () => _service.Add(draft))
-                : TryWithConfirmation(owner, confirm => _service.Update(existing.Id, draft, confirm),
+            var editorWindow = OwnerWindow.From(editorHandle);
+            return existing is null
+                ? Try(editorWindow, () => _service.Add(draft))
+                : TryWithConfirmation(editorWindow, confirm => _service.Update(existing.Id, draft, confirm),
                     "This reminder has an alert showing or snoozed. Saving the new schedule will cancel that alert. Continue?");
-            if (done) return;
-        }
+        });
+        editor.ShowDialog(owner?.Handle ?? IntPtr.Zero);
     }
 
     public void DeleteReminder(Guid id, IWin32Window? owner)

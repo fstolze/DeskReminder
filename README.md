@@ -8,7 +8,7 @@ DeskReminder runs entirely on your PC. It needs no account, no internet connecti
 
 ## Features
 
-- **Flexible reminders.** Once at a date and time, once after a countdown, every day, or on any days of the week you tick (for example Monday, Wednesday and Friday). The editor shows when a reminder will next appear before you save it.
+- **Flexible reminders.** Once at a date and time, after a countdown, or repeating on the days of the week you pick (for example Monday, Wednesday and Friday, or every day). The editor shows when a reminder will next appear before you save it.
 - **Popups you notice, but that don't interrupt.** They stay on top of other windows, including full-screen apps, without taking your keyboard focus, so your typing goes where you meant it to go.
 - **Nothing silently disappears.** Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup doesn't dismiss anything, and several due reminders share one popup.
 - **Your choice of monitor.** Popups can appear on the monitor you're working on, the primary monitor, or all monitors.
@@ -74,8 +74,8 @@ To try changes without touching your own reminders, add `-- --data-dir <folder>`
 |---|---|
 | `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert states and scheduling policy. No UI or Windows dependencies; the clock is injected, so time-based behavior is fully testable. |
 | `src/DeskReminder.Infrastructure` | JSON storage with atomic writes and backup recovery, Start with Windows registration, the diagnostic log, and `ReminderService`, the app's single update loop (saves before showing, handles lock, resume and clock changes). |
-| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: tray icon, single instance, editor and settings (still WinForms), and wiring for the WPF windows. |
-| `src/DeskReminder.Ui` | The redesigned WPF windows, shown from the tray app: the alert popup and the reminder list. |
+| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: tray icon, single instance, settings (still WinForms), and wiring for the WPF windows. |
+| `src/DeskReminder.Ui` | The redesigned WPF windows, shown from the tray app: the alert popup, the reminder list and the editor. |
 | `tests/DeskReminder.Tests` | Unit and integration tests for Core and Infrastructure, and the view logic of the WPF windows. |
 | `scripts/` | Release packaging and release-notes scripts. |
 | `poc/DeskReminder.Poc`, `poc/DeskReminder.WpfPoc` | The prototypes that tested popup behavior over Citrix, first in WinForms, then in WPF. They aren't part of the app. |
