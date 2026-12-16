@@ -10,6 +10,13 @@
         "dependencies": {
           "DeskReminder.Core": "[1.0.0, )"
         }
+      },
+      "deskreminder.ui": {
+        "type": "Project",
+        "dependencies": {
+          "DeskReminder.Core": "[1.0.0, )",
+          "DeskReminder.Infrastructure": "[1.0.0, )"
+        }
       }
     },
     "net10.0-windows7.0/win-x64": {}

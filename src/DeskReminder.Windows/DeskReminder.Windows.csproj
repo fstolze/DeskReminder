@@ -1,9 +1,11 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <!-- WPF for the windows in DeskReminder.Ui (the alert popup so far), shown from this WinForms app. -->
+    <UseWPF>true</UseWPF>
     <AssemblyName>DeskReminder</AssemblyName>
     <RootNamespace>DeskReminder.Windows</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
@@ -17,8 +19,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- UseWPF drops the implicit System.IO using (it clashes with WPF's Shapes.Path); this project uses no Shapes. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DeskReminder.Core\DeskReminder.Core.csproj" />
     <ProjectReference Include="..\DeskReminder.Infrastructure\DeskReminder.Infrastructure.csproj" />
+    <ProjectReference Include="..\DeskReminder.Ui\DeskReminder.Ui.csproj" />
   </ItemGroup>
 
 </Project>

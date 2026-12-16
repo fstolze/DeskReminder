@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WPF windows for the redesigned UI. The app is still a WinForms tray app; it shows these windows on its own
+    UI thread. Windows move here one at a time, starting with the alert popup.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- WinForms for Screen (monitor work areas in physical pixels) and ElementHost keyboard interop. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>DeskReminder.Ui</RootNamespace>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Avoid WinForms/WPF name clashes (Application, Button, Color...); WinForms types are used qualified. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeskReminder.Core\DeskReminder.Core.csproj" />
+    <ProjectReference Include="..\DeskReminder.Infrastructure\DeskReminder.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DeskReminder.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -6,6 +6,7 @@
   <Folder Name="/src/">
     <Project Path="src/DeskReminder.Core/DeskReminder.Core.csproj" />
     <Project Path="src/DeskReminder.Infrastructure/DeskReminder.Infrastructure.csproj" />
+    <Project Path="src/DeskReminder.Ui/DeskReminder.Ui.csproj" />
     <Project Path="src/DeskReminder.Windows/DeskReminder.Windows.csproj" />
   </Folder>
   <Folder Name="/tests/">

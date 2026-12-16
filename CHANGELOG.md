@@ -14,9 +14,11 @@ First release candidate: the MVP from the [specification](docs/specification.md)
   - Schedules: once at a date and time, once after a countdown, every day, or on selected days of the week, chosen with a row of day checkboxes (for example Monday, Wednesday and Friday). The editor shows the next time before you save.
 - **Popups.**
   - Stay on top of other windows, including full-screen Citrix, without taking keyboard focus.
-  - Come back on top whenever another app comes to the front, for example after the Citrix Desktop Viewer menu is used.
-  - Stay until each reminder is snoozed (5, 10, 15, 30 or 60 minutes) or done. Closing the window doesn't dismiss reminders.
-  - Several due reminders share one popup.
+  - Come back on top whenever another app comes to the front or an always-on-top window covers them, for example after the Citrix Desktop Viewer menu is used or Citrix is restored from minimized.
+  - Stay until each reminder is snoozed or done. Closing the window doesn't dismiss reminders.
+  - Bright yellow cards. Each reminder shows its title, note and status, with a one-line snooze row (5 min, 15 min, 1 hour, and More for every preset) and a separate Done button.
+  - A reminder is marked overdue once it has gone unanswered for more than 5 minutes.
+  - Several due reminders share one popup. The most urgent one is shown in full, and the others as compact rows with their own snooze and Done buttons. Click a row to open it. After four rows, the rest are behind "N more". Snooze all snoozes every reminder at once.
   - Can appear on the active window's monitor, the primary monitor, or all monitors.
   - Optional compatibility mode that re-asserts the on-top position shortly after showing.
 - **Missed reminders.** Reminders missed while the PC was off, asleep, locked or not running appear when you're back, marked overdue. Missed repeats of the same reminder are combined into one alert with a count.

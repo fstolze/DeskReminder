@@ -30,7 +30,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
         _ = _invoker.Handle; // marshal target for events raised on other threads
 
         _diagnostics = new DiagnosticLog(Path.Combine(options.DataDirectory, "logs"));
-        _presenter = new AlertPresenter(_icon, ShowProblem);
+        _presenter = new AlertPresenter(ShowProblem, _diagnostics);
         var repository = new JsonStateRepository(options.DataDirectory);
         _service = new ReminderService(repository, TimeProvider.System, _presenter, _diagnostics);
         _presenter.Attach(_service);

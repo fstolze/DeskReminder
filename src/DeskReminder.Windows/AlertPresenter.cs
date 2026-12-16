@@ -1,5 +1,6 @@
 using DeskReminder.Core;
 using DeskReminder.Infrastructure;
+using DeskReminder.Ui;
 
 namespace DeskReminder.Windows;
 
@@ -7,9 +8,9 @@ namespace DeskReminder.Windows;
 /// Shows the service's alerts: one popup per targeted monitor (spec FR-07, "Concurrent alerts"). In all-display
 /// mode every monitor shows the same alerts, and an action on any copy applies to all of them.
 /// </summary>
-internal sealed class AlertPresenter(Icon icon, Action<string> reportProblem) : IAlertSink, IDisposable
+internal sealed class AlertPresenter(Action<string> reportProblem, DiagnosticLog? diagnostics = null) : IAlertSink, IDisposable
 {
-    private readonly List<AlertWindow> _windows = [];
+    private readonly List<AlertPopup> _windows = [];
     private ForegroundWatcher? _foreground;
     private ReminderService? _service;
     private IReadOnlyList<AlertItem> _current = [];
@@ -64,10 +65,11 @@ internal sealed class AlertPresenter(Icon icon, Action<string> reportProblem) : 
         foreach (var w in _windows) w.Reposition();
     }
 
-    private AlertWindow CreateWindow(Screen screen, AppSettings settings) =>
-        new(screen, icon, settings.SnoozePresetsMinutes, settings.CompatibilityMode,
+    private AlertPopup CreateWindow(Screen screen, AppSettings settings) =>
+        new(screen, settings.SnoozePresetsMinutes, settings.CompatibilityMode,
             (key, minutes) => _service!.Snooze(key, TimeSpan.FromMinutes(minutes)),
-            key => _service!.Acknowledge(key));
+            key => _service!.Acknowledge(key),
+            detail => diagnostics?.Write("popup.uncovered", $"screen={screen.DeviceName} {detail}"));
 
     private void CloseAll()
     {
