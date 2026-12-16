@@ -13,9 +13,11 @@ $ErrorActionPreference = 'Stop'
 $root = Resolve-Path (Join-Path $PSScriptRoot '..')
 $project = Join-Path $root 'src\DeskReminder.Windows\DeskReminder.Windows.csproj'
 
-function Invoke-Dotnet {
-    & dotnet @args
-    if ($LASTEXITCODE -ne 0) { throw "dotnet $($args -join ' ') failed with exit code $LASTEXITCODE" }
+# Arguments are passed as an explicit string array: forwarding "-p:Name=Value" through @args splits it in
+# two under PowerShell 7 (CI) but not under Windows PowerShell 5.1.
+function Invoke-Dotnet([string[]]$Arguments) {
+    & dotnet @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "dotnet $($Arguments -join ' ') failed with exit code $LASTEXITCODE" }
 }
 
 [xml]$csproj = Get-Content $project
@@ -24,7 +26,7 @@ if (-not $version) { throw "No <Version> in $project" }
 $name = "DeskReminder-$version-win-x64"
 
 if (-not $SkipTests) {
-    Invoke-Dotnet test (Join-Path $root 'DeskReminder.slnx') --configuration Release
+    Invoke-Dotnet @('test', (Join-Path $root 'DeskReminder.slnx'), '--configuration', 'Release')
 }
 
 $staging = Join-Path $Output $name
@@ -38,9 +40,9 @@ $lockFiles = Get-ChildItem $root -Recurse -Filter packages.lock.json | Where-Obj
 $saved = @{}
 foreach ($f in $lockFiles) { $saved[$f.FullName] = [IO.File]::ReadAllBytes($f.FullName) }
 try {
-    Invoke-Dotnet publish $project --configuration Release --runtime win-x64 --self-contained true `
-        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none `
-        --output $staging
+    Invoke-Dotnet @('publish', $project, '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true',
+        '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:DebugType=none',
+        '--output', $staging)
 }
 finally {
     foreach ($path in $saved.Keys) { [IO.File]::WriteAllBytes($path, $saved[$path]) }
