@@ -22,6 +22,16 @@
         <SolidColorBrush x:Key="ListBoxItemBackgroundSelectedPressedThemeBrush" Color="#66EF9F27" />
         <SolidColorBrush x:Key="ListBoxItemSelectedForegroundThemeBrush" Color="{DynamicResource TextFillColorPrimary}" />
 
+    <!-- Ticked checkboxes in amber too; the tick stays dark for contrast. -->
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#EF9F27" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#F5B550" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#D98C1A" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#EF9F27" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#F5B550" />
+    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#D98C1A" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#2C2C2C" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#2C2C2C" />
+    <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#412402" />
     <Style x:Key="Glyph" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Icons}" />
         <Setter Property="VerticalAlignment" Value="Center" />

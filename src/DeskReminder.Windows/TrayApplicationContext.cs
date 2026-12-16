@@ -20,7 +20,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     private readonly ReminderService _service;
     private readonly RegisteredWaitHandle? _activationWait;
     private MainWindow? _main;
-    private SettingsForm? _settings;
+    private SettingsWindow? _settings;
     private bool _disposed;
 
     public TrayApplicationContext(AppOptions options, EventWaitHandle activate)
@@ -92,6 +92,7 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
     void IReminderActions.ShowSettings(IntPtr owner) => ShowSettings(OwnerWindow.From(owner));
     void IReminderActions.ScheduleTestPopup() => ScheduleTestPopup();
     void IReminderActions.OpenDataFolder() => OpenFolder(Options.DataDirectory);
+    void IReminderActions.OpenLogFolder() => OpenFolder(_diagnostics.Directory);
 
     public void NewReminder(IWin32Window? owner) => EditReminder(null, owner);
 
@@ -131,17 +132,22 @@ internal sealed class TrayApplicationContext : ApplicationContext, IReminderActi
 
     public void ShowSettings(IWin32Window? owner)
     {
-        if (_settings is { IsDisposed: false })
+        if (_settings is not null)
         {
             _settings.Activate();
             return;
         }
-        using (_settings = new SettingsForm(_service, _diagnostics, Options, _icon))
+        _settings = new SettingsWindow(_service, this, _icon, Options.DataDirectory,
+            Environment.ProcessPath ?? Application.ExecutablePath, startupAvailable: !Options.IsolatedDataDirectory,
+            (settings, settingsHandle) => Try(OwnerWindow.From(settingsHandle), () => _service.UpdateSettings(settings)));
+        try
         {
-            if (_settings.ShowDialog(owner) == DialogResult.OK)
-                Try(owner, () => _service.UpdateSettings(_settings.Result!));
+            _settings.ShowDialog(owner?.Handle ?? IntPtr.Zero);
         }
-        _settings = null;
+        finally
+        {
+            _settings = null;
+        }
     }
 
     public void ScheduleTestPopup() => ScheduleTestPopup(TimeSpan.FromSeconds(15));

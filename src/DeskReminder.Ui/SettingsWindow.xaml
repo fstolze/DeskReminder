@@ -1,0 +1,93 @@
+<Window x:Class="DeskReminder.Ui.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:ClassModifier="public"
+        Title="DeskReminder settings" Width="540" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/DeskReminder.Ui;component/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="Section" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="8" />
+                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+            </Style>
+            <Style x:Key="SectionTitle" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Margin" Value="0,0,0,8" />
+            </Style>
+
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <StackPanel Margin="20,12,20,18">
+        <!-- Popups -->
+        <Border Style="{StaticResource Section}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xEA8F;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Popups" />
+                </StackPanel>
+                <Label Content="_Show popups on" Target="{Binding ElementName=ModeBox}" Padding="0" Margin="0,0,0,6"
+                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="13" />
+                <ComboBox x:Name="ModeBox" HorizontalAlignment="Left" MinWidth="340" />
+                <CheckBox x:Name="CompatBox" Margin="0,10,0,0" AutomationProperties.Name="Re-assert the on-top position shortly after a popup appears">
+                    <StackPanel>
+                        <AccessText Text="_Re-assert the on-top position shortly after a popup appears" TextWrapping="Wrap" />
+                        <TextBlock Text="Try this if popups get hidden behind a full-screen app such as Citrix." Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </CheckBox>
+                <TextBlock x:Name="SnoozeText" Style="{StaticResource Secondary}" Margin="0,12,0,0" TextWrapping="Wrap" />
+                <Button Click="OnTest" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,5">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;" FontSize="12" Margin="0,1,8,0" />
+                        <AccessText Text="_Test popup in 15 seconds" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Startup -->
+        <Border Style="{StaticResource Section}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Startup" />
+                </StackPanel>
+                <CheckBox x:Name="StartupBox" Margin="0" Content="Start DeskReminder when I _sign in to Windows" />
+                <TextBlock x:Name="StartupStatusText" Style="{StaticResource Secondary}" TextWrapping="Wrap" Margin="28,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Diagnostics and data -->
+        <Border Style="{StaticResource Section}">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" Foreground="{StaticResource Amber}" Margin="0,0,8,8" />
+                    <TextBlock Style="{StaticResource SectionTitle}" Text="Diagnostics and data" />
+                </StackPanel>
+                <CheckBox x:Name="DiagnosticsBox" Margin="0" AutomationProperties.Name="Keep a diagnostic log">
+                    <StackPanel>
+                        <AccessText Text="Keep a _diagnostic log" />
+                        <TextBlock Text="Timings and IDs only, never reminder text. Limited to 7 files of 1 MB." Style="{StaticResource Secondary}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </CheckBox>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Open _log folder" Click="OnOpenLogs" Padding="12,5" Margin="0,0,8,0" />
+                    <Button Content="Open data _folder" Click="OnOpenData" Padding="12,5" />
+                </StackPanel>
+                <TextBlock x:Name="DataPath" Style="{StaticResource Secondary}" TextTrimming="CharacterEllipsis" Margin="0,8,0,0" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+            <Button Content="Cancel" IsCancel="True" MinWidth="96" Margin="0,0,8,0" />
+            <Button Content="Save" IsDefault="True" MinWidth="96" Click="OnSave" Style="{DynamicResource AccentButtonStyle}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

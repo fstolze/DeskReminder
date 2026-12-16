@@ -13,4 +13,5 @@ public interface IReminderActions
     void ShowSettings(IntPtr owner);
     void ScheduleTestPopup();
     void OpenDataFolder();
+    void OpenLogFolder();
 }
