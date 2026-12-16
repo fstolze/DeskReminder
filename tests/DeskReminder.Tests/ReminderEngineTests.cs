@@ -73,6 +73,21 @@ public class ReminderEngineTests
         Assert.True(ReminderEngine.IsOverdue(occ, clock.UtcNow));
     }
 
+    [Theory]
+    [InlineData(4, false)]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    public void Pending_alert_becomes_overdue_only_after_five_minutes(int minutesLate, bool overdue)
+    {
+        var (engine, clock) = NewEngine();
+        engine.Add(Drafts.OneTime(Start.AddMinutes(1)));
+        clock.Advance(TimeSpan.FromMinutes(1));
+        var occ = Assert.Single(engine.Reconcile().NewlyPending);
+
+        clock.Advance(TimeSpan.FromMinutes(minutesLate));
+        Assert.Equal(overdue, ReminderEngine.IsOverdue(occ, clock.UtcNow));
+    }
+
     // ---- Recurrence and coalescing -------------------------------------------------------------
 
     [Fact]

@@ -100,7 +100,7 @@ public sealed class ReminderServiceTests : IDisposable
         var (service, sink) = NewService();
         service.Add(Drafts.OneTime(Start.AddMinutes(1)));
         service.OnSessionLocked();
-        _clock.Advance(TimeSpan.FromMinutes(5));
+        _clock.Advance(TimeSpan.FromMinutes(10));
         service.Tick();
         Assert.Empty(sink.Current);
 

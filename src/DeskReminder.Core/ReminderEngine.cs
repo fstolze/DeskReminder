@@ -16,7 +16,8 @@ public sealed record UpcomingItem(Reminder Reminder, DateTimeOffset? NextUtc, Oc
 public sealed class ReminderEngine
 {
     public static readonly TimeSpan HistoryRetention = TimeSpan.FromDays(30);
-    public static readonly TimeSpan OverdueThreshold = TimeSpan.FromMinutes(1);
+    /// <summary>A pending alert is shown as overdue once it has gone unanswered for longer than this.</summary>
+    public static readonly TimeSpan OverdueThreshold = TimeSpan.FromMinutes(5);
     public static readonly TimeSpan SnoozeMin = TimeSpan.FromMinutes(1);
     public static readonly TimeSpan SnoozeMax = TimeSpan.FromDays(365);
 
