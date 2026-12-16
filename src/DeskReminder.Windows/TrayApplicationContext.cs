@@ -1,0 +1,281 @@
+using System.Diagnostics;
+using DeskReminder.Core;
+using DeskReminder.Infrastructure;
+using Microsoft.Win32;
+
+namespace DeskReminder.Windows;
+
+/// <summary>
+/// Owns the tray icon, the 1-second service loop, Windows lifecycle events and the windows. Everything runs
+/// on the UI thread, which serializes all service calls (spec §4).
+/// </summary>
+internal sealed class TrayApplicationContext : ApplicationContext
+{
+    private readonly Control _invoker = new();
+    private readonly Icon _icon = AppIcon.Create();
+    private readonly NotifyIcon _tray = new();
+    private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1000 };
+    private readonly DiagnosticLog _diagnostics = new(DiagnosticLog.DefaultDirectory);
+    private readonly AlertPresenter _presenter;
+    private readonly ReminderService _service;
+    private readonly RegisteredWaitHandle? _activationWait;
+    private MainForm? _main;
+    private SettingsForm? _settings;
+    private bool _disposed;
+
+    public TrayApplicationContext(bool startHidden, EventWaitHandle activate)
+    {
+        _invoker.CreateControl();
+        _ = _invoker.Handle; // marshal target for events raised on other threads
+
+        _presenter = new AlertPresenter(_icon, ShowProblem);
+        var repository = new JsonStateRepository(JsonStateRepository.DefaultDirectory);
+        _service = new ReminderService(repository, TimeProvider.System, _presenter, _diagnostics);
+        _presenter.Attach(_service);
+
+        _diagnostics.Write("app.start", $"version={Application.ProductVersion}");
+        var load = _service.Start();
+        if (load.Status == LoadStatus.Failed)
+        {
+            var open = MessageBox.Show(
+                $"{load.Message}\n\nOpen the folder now?",
+                "DeskReminder can't start", MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+            if (open == DialogResult.Yes) OpenFolder(repository.Directory);
+            return;
+        }
+
+        _tray.Icon = _icon;
+        _tray.Text = "DeskReminder";
+        _tray.ContextMenuStrip = BuildTrayMenu();
+        _tray.DoubleClick += (_, _) => ShowMain();
+        _tray.Visible = true;
+
+        _service.StateChanged += (_, _) => OnStateChanged();
+        _timer.Tick += (_, _) => _service.Tick();
+        _timer.Start();
+
+        SystemEvents.SessionSwitch += OnSessionSwitch;
+        SystemEvents.PowerModeChanged += OnPowerModeChanged;
+        SystemEvents.TimeChanged += OnTimeChanged;
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
+        _activationWait = ThreadPool.RegisterWaitForSingleObject(
+            activate, (_, _) => Post(ShowMain), null, Timeout.Infinite, executeOnlyOnce: false);
+
+        Started = true;
+        UpdateTrayText();
+
+        if (load.Status == LoadStatus.RecoveredFromBackup)
+            MessageBox.Show(load.Message, "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        if (!startHidden) ShowMain();
+    }
+
+    public bool Started { get; }
+
+    // ---- Windows ------------------------------------------------------------------------------
+
+    public void ShowMain()
+    {
+        if (_main is null || _main.IsDisposed)
+        {
+            _main = new MainForm(_service, this, _icon);
+        }
+        _main.ShowAndActivate();
+    }
+
+    public void NewReminder(IWin32Window? owner) => EditReminder(null, owner);
+
+    public void EditReminder(Guid? id, IWin32Window? owner)
+    {
+        var existing = id is { } value ? _service.Engine.Get(value) : null;
+        using var editor = new EditorForm(_service, existing, _icon);
+        while (editor.ShowDialog(owner) == DialogResult.OK)
+        {
+            var draft = editor.Draft!;
+            var done = existing is null
+                ? Try(owner, () => _service.Add(draft))
+                : TryWithConfirmation(owner, confirm => _service.Update(existing.Id, draft, confirm),
+                    "This reminder has an alert showing or snoozed. Saving the new schedule will cancel that alert. Continue?");
+            if (done) return;
+        }
+    }
+
+    public void DeleteReminder(Guid id, IWin32Window? owner)
+    {
+        var reminder = _service.Engine.Get(id);
+        var active = _service.Engine.HasActiveOccurrence(id);
+        var question = active
+            ? $"Delete \"{reminder.Title}\"? Its alert that is showing or snoozed will also be cancelled."
+            : $"Delete \"{reminder.Title}\"?";
+        if (MessageBox.Show(owner, question, "Delete reminder", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+        Try(owner, () => _service.Delete(id, confirmCancelActive: true));
+    }
+
+    public void ToggleEnabled(Guid id, IWin32Window? owner)
+    {
+        var reminder = _service.Engine.Get(id);
+        TryWithConfirmation(owner, confirm => _service.SetEnabled(id, !reminder.Enabled, confirm),
+            $"\"{reminder.Title}\" has an alert showing or snoozed. Disabling it will cancel that alert. Continue?");
+    }
+
+    public void ShowSettings(IWin32Window? owner)
+    {
+        if (_settings is { IsDisposed: false })
+        {
+            _settings.Activate();
+            return;
+        }
+        using (_settings = new SettingsForm(_service, _diagnostics, _icon))
+        {
+            if (_settings.ShowDialog(owner) == DialogResult.OK)
+                Try(owner, () => _service.UpdateSettings(_settings.Result!));
+        }
+        _settings = null;
+    }
+
+    public void ScheduleTestPopup() => ScheduleTestPopup(TimeSpan.FromSeconds(15));
+
+    public void ScheduleTestPopup(TimeSpan delay)
+    {
+        _service.ScheduleTestAlert(delay);
+        _tray.ShowBalloonTip(4000, "Test popup", $"A test popup will appear in {delay.TotalSeconds:0} seconds. Switch to your usual work now.", ToolTipIcon.Info);
+    }
+
+    public void Exit()
+    {
+        var answer = MessageBox.Show(
+            "Exit DeskReminder?\n\nReminders won't appear until you start DeskReminder again.",
+            "DeskReminder", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
+        if (answer != DialogResult.Yes) return;
+        _diagnostics.Write("app.exit");
+        ExitThread();
+    }
+
+    public static void OpenFolder(string path)
+    {
+        Directory.CreateDirectory(path);
+        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{path}\"") { UseShellExecute = true })?.Dispose();
+    }
+
+    // ---- Helpers ------------------------------------------------------------------------------
+
+    private ContextMenuStrip BuildTrayMenu()
+    {
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("New reminder…", null, (_, _) => NewReminder(null));
+        var upcoming = menu.Items.Add("Upcoming reminders", null, (_, _) => ShowMain());
+        upcoming.Font = new Font(upcoming.Font, FontStyle.Bold);
+        menu.Items.Add("Settings…", null, (_, _) => ShowSettings(null));
+        menu.Items.Add("Test popup (15 s)", null, (_, _) => ScheduleTestPopup());
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Exit", null, (_, _) => Exit());
+        return menu;
+    }
+
+    private static bool Try(IWin32Window? owner, Action action)
+    {
+        try
+        {
+            action();
+            return true;
+        }
+        catch (ReminderValidationException ex)
+        {
+            MessageBox.Show(owner, string.Join(Environment.NewLine, ex.Errors), "Check the reminder", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch (KeyNotFoundException)
+        {
+            MessageBox.Show(owner, "That reminder no longer exists.", "DeskReminder", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return true;
+        }
+        return false;
+    }
+
+    private static bool TryWithConfirmation(IWin32Window? owner, Action<bool> action, string question)
+    {
+        try
+        {
+            return Try(owner, () => action(false));
+        }
+        catch (ConfirmationRequiredException)
+        {
+            if (MessageBox.Show(owner, question, "DeskReminder", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
+            return Try(owner, () => action(true));
+        }
+    }
+
+    private void ShowProblem(string message)
+    {
+        if (_tray.Visible) _tray.ShowBalloonTip(10000, "DeskReminder", message, ToolTipIcon.Error);
+    }
+
+    private void OnStateChanged()
+    {
+        UpdateTrayText();
+        _main?.RefreshList();
+    }
+
+    private void UpdateTrayText()
+    {
+        if (!_service.IsReady) return;
+        var next = _service.Upcoming().FirstOrDefault(u => u.NextUtc is not null);
+        var text = next is null
+            ? "DeskReminder - no upcoming reminders"
+            : $"DeskReminder - next {Formatting.When(next.NextUtc!.Value, _service.LocalZone, _service.UtcNow)}";
+        _tray.Text = text.Length > 63 ? text[..63] : text;
+    }
+
+    private void Post(Action action)
+    {
+        if (_disposed || !_invoker.IsHandleCreated) return;
+        try { _invoker.BeginInvoke(action); }
+        catch (InvalidOperationException) { } // shutting down
+    }
+
+    private void OnSessionSwitch(object? sender, SessionSwitchEventArgs e) => Post(() =>
+    {
+        switch (e.Reason)
+        {
+            case SessionSwitchReason.SessionLock:
+                _service.OnSessionLocked();
+                break;
+            case SessionSwitchReason.SessionUnlock:
+            case SessionSwitchReason.SessionLogon:
+                _service.OnSessionUnlocked();
+                break;
+        }
+    });
+
+    private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume) Post(_service.OnResume);
+    }
+
+    private void OnTimeChanged(object? sender, EventArgs e) => Post(_service.OnTimeChanged);
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e) => Post(_presenter.OnDisplaysChanged);
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && !_disposed)
+        {
+            _disposed = true;
+            SystemEvents.SessionSwitch -= OnSessionSwitch;
+            SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+            SystemEvents.TimeChanged -= OnTimeChanged;
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            _activationWait?.Unregister(null);
+            _timer.Dispose();
+            _tray.Visible = false;
+            _tray.ContextMenuStrip?.Dispose();
+            _tray.Dispose();
+            _presenter.Dispose();
+            _main?.Dispose();
+            _invoker.Dispose();
+            _icon.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+}

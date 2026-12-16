@@ -2,7 +2,23 @@
 
 A small, local Windows tray utility that schedules reminders and shows persistent, topmost popups over other applications, including full-screen Citrix Workspace sessions, without stealing keyboard focus.
 
-> **Status:** M1 (core) complete; M2 (MVP UI) next. The M0 Citrix gate was accepted on 2026-12-15 based on the user's report; see the [test report](docs/citrix-test-report.md).
+> **Status:** M2 (MVP app) in progress: the tray app, reminder list, editor, settings and popups work. Hands-on testing and the release acceptance checks are still to come. The M0 Citrix gate was accepted on 2026-12-15 based on the user's report; see the [test report](docs/citrix-test-report.md).
+
+## Using DeskReminder
+
+Run the app from source:
+
+```powershell
+dotnet run --project src/DeskReminder.Windows
+```
+
+- **The tray icon** (an amber clock) is the app's home. Double-click it to open the reminder list, or right-click it for **New reminder**, **Upcoming reminders**, **Settings**, **Test popup** and **Exit**. Closing the list window keeps DeskReminder running in the tray; only **Exit** stops reminders.
+- **Reminders** can be once at a date and time, once after a countdown, every day, on weekdays, or once a week. The editor shows when the reminder will next appear before you save it.
+- **Popups** appear on top of other windows, including full-screen Citrix, without taking your keyboard focus. Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup window doesn't dismiss anything. Several due reminders share one popup.
+- **Settings** choose which monitor popups appear on (the active window's monitor, the primary monitor, or all monitors), turn on Start with Windows, and turn on compatibility mode if popups get hidden behind Citrix.
+- **Missed reminders** (while the PC was asleep, locked or off) appear when you're back, marked overdue. A repeating reminder that was missed several times shows once, with a count.
+
+Command-line options: `--tray` starts hidden in the tray (Start with Windows uses this); `--test-popup SECONDS` shows a test popup after the given delay. Starting DeskReminder a second time opens the copy that's already running.
 
 ## Documentation
 
@@ -14,8 +30,9 @@ A small, local Windows tray utility that schedules reminders and shows persisten
 | Path | Contents |
 |---|---|
 | `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert state machine and scheduler policy. No UI or Windows dependencies; the clock is injected (`TimeProvider`). |
-| `src/DeskReminder.Infrastructure` | JSON state file with atomic writes and backup recovery, Start with Windows registration (current user), opt-in diagnostics log. |
-| `tests/DeskReminder.Tests` | xUnit tests for Core and Infrastructure. |
+| `src/DeskReminder.Infrastructure` | JSON state file with atomic writes and backup recovery, Start with Windows registration (current user), opt-in diagnostics log, and `ReminderService`, the app's single update loop (save before showing, lock/resume/clock handling). |
+| `src/DeskReminder.Windows` | The WinForms tray app (`DeskReminder.exe`): tray icon, reminder list, editor, settings, popups, single-instance handling. |
+| `tests/DeskReminder.Tests` | xUnit tests for Core and Infrastructure, including integration tests of `ReminderService` against real state files. |
 | `poc/DeskReminder.Poc` | M0 Citrix compatibility prototype (throwaway). |
 
 ## Build and test
