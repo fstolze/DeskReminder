@@ -1,4 +1,4 @@
-# Release acceptance (M3)
+# Release acceptance
 
 Tracks the release acceptance matrix from [specification §6](specification.md#release-acceptance-matrix) for version 0.1.0. A release needs every P0 row to pass. "Automated" means covered by the test suite (`dotnet test`, which also runs in CI). "Manual" means a person has to do it on a real PC.
 
@@ -65,5 +65,5 @@ Run these with the release package on the PC you'll use DeskReminder on, then re
    - Start DeskReminder twice; the second start should open the first copy's window.
    - Run the zip's exe from a fresh folder on a PC without .NET installed.
 6. **A-08:**
-   - With the real app (not the prototype), repeat the Citrix checks C-01 to C-06 from the [test report](citrix-test-report.md): popups visible over full-screen Citrix, typing not interrupted, Snooze and Done work with the mouse and with the keyboard once clicked, placement correct on each monitor and scaling.
+   - With the real app (not the prototype), run the Citrix checks C-01 to C-06 from [specification §5](specification.md#5-citrix-compatibility-phase-zero-gate): popups visible over full-screen Citrix, typing not interrupted, Snooze and Done work with the mouse and with the keyboard once clicked, placement correct on each monitor and scaling.
    - Use **Settings > Test popup** or `--test-popup 15`.

@@ -1,0 +1,79 @@
+name: Release
+
+# Pushing a version tag (for example v0.1.0) builds, tests and packages DeskReminder, then creates a
+# DRAFT GitHub release with the zip and checksums attached. Nothing is public until someone reviews the
+# draft and clicks "Publish release" on GitHub (and, while the repository is private, only people with
+# access can see it even then).
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write # create the draft release and upload its files
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      TAG: ${{ github.ref_name }}
+    steps:
+      # Actions are pinned to full commit SHAs; the comment names the release.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up .NET (version from global.json)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Check tag matches project version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$csproj = Get-Content src/DeskReminder.Windows/DeskReminder.Windows.csproj
+          $version = ($csproj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ }) | Select-Object -First 1
+          if ("v$version" -ne $env:TAG) {
+            throw "Tag '$env:TAG' doesn't match <Version>$version</Version> in DeskReminder.Windows.csproj. Update the version or the tag."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "prerelease=$($version.Contains('-').ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+      - name: Restore (locked)
+        run: dotnet restore --locked-mode
+
+      - name: Test and package
+        shell: pwsh
+        run: ./scripts/publish-release.ps1
+
+      - name: Release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./scripts/release-notes.ps1 -Version $env:VERSION
+
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          $files = @("artifacts/release/DeskReminder-$env:VERSION-win-x64.zip", 'artifacts/release/SHA256SUMS.txt')
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -eq 0) {
+            # Re-run of the same tag: refresh the files and notes of the existing release.
+            gh release upload $env:TAG @files --clobber
+            if ($LASTEXITCODE -ne 0) { throw 'gh release upload failed' }
+            gh release edit $env:TAG --notes-file artifacts/release/release-notes.md
+          } else {
+            $flags = @('--draft', '--verify-tag', '--title', "DeskReminder $env:VERSION", '--notes-file', 'artifacts/release/release-notes.md')
+            if ($env:PRERELEASE -eq 'true') { $flags += '--prerelease' }
+            gh release create $env:TAG @files @flags
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'Creating or updating the release failed' }

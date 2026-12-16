@@ -30,5 +30,5 @@ First release candidate: the MVP from the [specification](docs/specification.md)
 
 ### Fixed (during development)
 
-- Popups took keyboard focus when shown. They now appear without activation, as verified in the M0 prototype.
+- Popups took keyboard focus when shown. They now appear without activation, as first verified with the prototype.
 - A `state.json` saved with a UTF-8 byte-order mark (as some editors do) couldn't be read.

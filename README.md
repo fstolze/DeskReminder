@@ -1,24 +1,44 @@
 # DeskReminder
 
-A small, local Windows tray utility that schedules reminders and shows persistent, topmost popups over other applications, including full-screen Citrix Workspace sessions, without stealing keyboard focus.
+A small Windows tray app for reminders that you can't miss. At the due time, a popup appears on top of whatever you're working in, including a full-screen Citrix Workspace session. It stays until you snooze it or mark it done, and never takes your keyboard focus.
 
-> **Status:** 0.1.0 release candidate (M3). The app, release package and documentation are complete. Release acceptance is **not yet passed**: the automated checks and resource measurements pass, and the hands-on checks are still to be done ([acceptance status](docs/acceptance.md)). The M0 Citrix gate was accepted on 2026-12-15 based on the user's report ([test report](docs/citrix-test-report.md)).
+DeskReminder runs entirely on your PC. It needs no account, no internet connection and no administrator rights, and it doesn't rely on Windows notifications or on anything installed inside a remote session.
+
+> **Status:** version 0.1.0 is feature-complete but not released yet. The automated checks pass; the hands-on release checks are still to be done ([acceptance status](docs/acceptance.md)).
+
+## Features
+
+- **Flexible reminders.** Once at a date and time, once after a countdown, every day, on weekdays, or once a week. The editor shows when a reminder will next appear before you save it.
+- **Popups you notice, but that don't interrupt.** They stay on top of other windows, including full-screen apps, without taking your keyboard focus, so your typing goes where you meant it to go.
+- **Nothing silently disappears.** Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup doesn't dismiss anything, and several due reminders share one popup.
+- **Your choice of monitor.** Popups can appear on the monitor you're working on, the primary monitor, or all monitors.
+- **Catches up after breaks.** Reminders missed while the PC was asleep, locked or off appear when you're back, marked overdue. A repeating reminder missed several times shows once, with a count.
+- **Gets daylight saving right.** Repeating reminders keep their wall-clock time across DST changes and stay tied to the time zone they were created in.
+- **Careful with your data.** Every change is saved before it's shown, with a backup copy and recovery from damaged files.
+
+## Install
+
+Download `DeskReminder-<version>-win-x64.zip` from the repository's **Releases** page, unzip it to a folder you'll keep, and run `DeskReminder.exe`. It's a single portable program that needs no .NET installation. The program isn't code-signed, so Windows SmartScreen may warn before the first run.
+
+The [install guide](docs/install.md) covers checking the download, first steps, updating and uninstalling.
+
+To run it from source instead, see [Development](#development).
 
 ## Using DeskReminder
 
-Run the app from source:
+- **The tray icon** (an amber clock) is the app's home. Double-click it to open the reminder list, or right-click it for **New reminder**, **Upcoming reminders**, **Settings**, **Test popup** and **Exit**. Closing the list keeps DeskReminder running in the tray; only **Exit** stops reminders.
+- **Settings** choose where popups appear and turn on **Start with Windows**. If popups get hidden behind a full-screen app such as Citrix, turn on **Re-assert the on-top position**.
+- **Test popup** shows a popup 15 seconds later, so you can switch to your usual work and check that popups appear the way you want.
 
-```powershell
-dotnet run --project src/DeskReminder.Windows
-```
+DeskReminder also has a few [command-line options](docs/install.md#command-line-options), for example to start hidden in the tray.
 
-- **The tray icon** (an amber clock) is the app's home. Double-click it to open the reminder list, or right-click it for **New reminder**, **Upcoming reminders**, **Settings**, **Test popup** and **Exit**. Closing the list window keeps DeskReminder running in the tray; only **Exit** stops reminders.
-- **Reminders** can be once at a date and time, once after a countdown, every day, on weekdays, or once a week. The editor shows when the reminder will next appear before you save it.
-- **Popups** appear on top of other windows, including full-screen Citrix, without taking your keyboard focus. Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup window doesn't dismiss anything. Several due reminders share one popup.
-- **Settings** choose which monitor popups appear on (the active window's monitor, the primary monitor, or all monitors), turn on Start with Windows, and turn on compatibility mode if popups get hidden behind Citrix.
-- **Missed reminders** (while the PC was asleep, locked or off) appear when you're back, marked overdue. A repeating reminder that was missed several times shows once, with a count.
+Before relying on DeskReminder for anything important, read the [known limitations](docs/limitations.md). In particular, the PC must be on, awake and signed in with DeskReminder running, and no window can be guaranteed to stay above every other.
 
-Command-line options: `--tray` starts hidden in the tray (Start with Windows uses this); `--test-popup SECONDS` shows a test popup after the given delay. Starting DeskReminder a second time opens the copy that's already running.
+## Data and privacy
+
+- **Reminders and settings** are stored only in `%LOCALAPPDATA%\DeskReminder\state.json`, with the previous good version in `state.backup.json`. If the main file is damaged, DeskReminder restores the backup and keeps the damaged file aside. If both are damaged, it changes nothing and tells you, so it never quietly starts over empty.
+- **The diagnostic log** is off by default. When turned on, it's limited to 7 files of 1 MB and never includes reminder titles or notes.
+- **DeskReminder makes no network connections** and sends no data anywhere.
 
 ## Documentation
 
@@ -26,22 +46,13 @@ Command-line options: `--tray` starts hidden in the tray (Start with Windows use
 - [Known limitations](docs/limitations.md)
 - [Changelog](CHANGELOG.md)
 - [Release acceptance status](docs/acceptance.md)
-- [Product and technical specification](docs/specification.md) (v0.1)
-- [Citrix compatibility test report](docs/citrix-test-report.md)
+- [Product and technical specification](docs/specification.md)
 
-## Repository layout
+## Development
 
-| Path | Contents |
-|---|---|
-| `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert state machine and scheduler policy. No UI or Windows dependencies; the clock is injected (`TimeProvider`). |
-| `src/DeskReminder.Infrastructure` | JSON state file with atomic writes and backup recovery, Start with Windows registration (current user), opt-in diagnostics log, and `ReminderService`, the app's single update loop (save before showing, lock/resume/clock handling). |
-| `src/DeskReminder.Windows` | The WinForms tray app (`DeskReminder.exe`): tray icon, reminder list, editor, settings, popups, single-instance handling. |
-| `tests/DeskReminder.Tests` | xUnit tests for Core and Infrastructure, including integration tests of `ReminderService` against real state files. |
-| `poc/DeskReminder.Poc` | M0 Citrix compatibility prototype (throwaway). |
+### Build and test
 
-## Build and test
-
-Requirements: Windows 10/11 x64 and the .NET 10 SDK (version pinned in `global.json`). NuGet versions are pinned in `packages.lock.json` files.
+You need Windows 10 or 11 (x64) and the .NET 10 SDK; the exact SDK version is pinned in `global.json`, and NuGet package versions in the `packages.lock.json` files.
 
 ```powershell
 dotnet build
@@ -51,37 +62,51 @@ dotnet build
 dotnet test
 ```
 
-CI runs the same build and tests on Windows for every push to `main` and every pull request (`.github/workflows/ci.yml`), then builds the release package and keeps it for 14 days as a build artifact, which only people with access to this repository can download.
+```powershell
+dotnet run --project src/DeskReminder.Windows
+```
 
-## Release package
+To try changes without touching your own reminders, add `-- --data-dir <folder>`. That runs a separate copy with its own data and settings, alongside your normal one.
+
+### Repository layout
+
+| Path | Contents |
+|---|---|
+| `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert states and scheduling policy. No UI or Windows dependencies; the clock is injected, so time-based behavior is fully testable. |
+| `src/DeskReminder.Infrastructure` | JSON storage with atomic writes and backup recovery, Start with Windows registration, the diagnostic log, and `ReminderService`, the app's single update loop (saves before showing, handles lock, resume and clock changes). |
+| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: tray icon, reminder list, editor, settings and popups. |
+| `tests/DeskReminder.Tests` | Unit and integration tests for Core and Infrastructure. |
+| `scripts/` | Release packaging and release-notes scripts. |
+| `poc/DeskReminder.Poc` | The early prototype that tested popup behavior over Citrix. It isn't part of the app. |
+
+### Packaging
 
 ```powershell
 ./scripts/publish-release.ps1
 ```
 
-This runs the tests, then writes `artifacts/release/DeskReminder-<version>-win-x64.zip`. The zip holds a self-contained `DeskReminder.exe` (about 111 MB, no .NET install needed) plus the install guide, limitations, changelog and license. A `SHA256SUMS.txt` file sits next to it. The executable is **not code-signed**. The build is reproducible: the same source produces a byte-identical exe. Nothing is uploaded or published.
+This runs the tests, then writes `artifacts/release/DeskReminder-<version>-win-x64.zip` and `SHA256SUMS.txt`. The zip holds the self-contained `DeskReminder.exe` (about 111 MB) and the install guide, limitations, changelog and license. Building the same commit again produces an identical exe. The script only writes local files.
 
-## Data and privacy
+### Continuous integration
 
-- **Reminder data:** stored only in `%LOCALAPPDATA%\DeskReminder\state.json`, with the previous good version in `state.backup.json`. If the main file is damaged, DeskReminder restores the backup and keeps the damaged file as `state.corrupt-<time>.json`. If both files are damaged, it leaves them untouched and doesn't save until you fix them.
-- **Diagnostics:** off by default. When turned on, they go to `%LOCALAPPDATA%\DeskReminder\logs\` (at most 7 files of 1 MB each) and never include reminder titles or notes.
-- **Network:** DeskReminder makes no network connections.
+`.github/workflows/ci.yml` runs on every push to `main` and every pull request: a locked restore, a Release build with warnings treated as errors, the tests, and the release package. The package is kept for 14 days as a build artifact that only people with access to the repository can download.
 
-## M0 prototype
+### Releasing
 
-`poc/DeskReminder.Poc` is a throwaway WinForms tray utility for the phase-zero Citrix tests. It schedules a test popup after a delay you choose and shows it topmost without activation on the active, primary, cursor or all monitors. It logs timing, focus and visibility diagnostics to `%LOCALAPPDATA%\DeskReminder\poc-logs\`.
+1. **Run the hands-on checks** in [docs/acceptance.md](docs/acceptance.md) and record the results.
+2. **Set the version** in `src/DeskReminder.Windows/DeskReminder.Windows.csproj`, and in `CHANGELOG.md` replace `Unreleased` with the release date (`YYYY-MM-DD`). Commit and push.
+3. **Tag the release and push the tag**, for example:
 
-```powershell
-dotnet run --project poc/DeskReminder.Poc
-```
+   ```powershell
+   git tag v0.1.0
+   ```
 
-Command-line options: `--schedule SECONDS`, `--mode active|primary|cursor|all`, `--tray` (start hidden in the tray).
+   ```powershell
+   git push origin v0.1.0
+   ```
 
-To build a self-contained executable for another machine, use the command below. It writes `artifacts/poc/DeskReminder.Poc.exe` and a SHA-256 checksum. The executable is unsigned.
-
-```powershell
-./poc/publish.ps1
-```
+4. **Review the draft.** `.github/workflows/release.yml` checks that the tag matches the project version and that the changelog section is dated, then builds, tests and packages. It creates a **draft** GitHub release with the zip, the checksums and notes taken from the changelog. Versions with a suffix, such as `0.2.0-beta.1`, are marked as pre-releases.
+5. **Publish it** by opening the draft on GitHub, checking it and clicking **Publish release**. While the repository is private, only people with access to it can see or download the release.
 
 ## License
 
