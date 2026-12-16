@@ -2,4 +2,11 @@
   <Folder Name="/poc/">
     <Project Path="poc/DeskReminder.Poc/DeskReminder.Poc.csproj" />
   </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/DeskReminder.Core/DeskReminder.Core.csproj" />
+    <Project Path="src/DeskReminder.Infrastructure/DeskReminder.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeskReminder.Tests/DeskReminder.Tests.csproj" />
+  </Folder>
 </Solution>

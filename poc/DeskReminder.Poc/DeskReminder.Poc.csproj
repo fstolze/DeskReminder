@@ -9,6 +9,8 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationVisualStyles>true</ApplicationVisualStyles>
     <Version>0.0.1</Version>
+    <!-- Throwaway prototype: keep default analyzers rather than the stricter repo-wide level. -->
+    <AnalysisLevel>latest</AnalysisLevel>
     <Product>DeskReminder POC</Product>
     <Description>M0 feasibility prototype: topmost, non-activating popup over Citrix Workspace.</Description>
   </PropertyGroup>
