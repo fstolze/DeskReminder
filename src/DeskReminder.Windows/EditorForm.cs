@@ -25,11 +25,11 @@ internal sealed class EditorForm : Form
     private readonly NumericUpDown _days = new() { Maximum = 365 };
     private readonly NumericUpDown _hours = new() { Maximum = 23 };
     private readonly NumericUpDown _minutes = new() { Maximum = 59 };
-    private readonly FlowLayoutPanel _dayPanel = new() { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
+    private readonly FlowLayoutPanel _dayPanel = new() { AutoSize = true, Margin = Padding.Empty, FlowDirection = FlowDirection.TopDown, WrapContents = false };
     private readonly List<CheckBox> _dayBoxes = [];
     private readonly ComboBox _offset = new() { DropDownStyle = ComboBoxStyle.DropDownList };
     private readonly Label _preview = new() { AutoSize = true };
-    private readonly Label _errors = new() { AutoSize = true, ForeColor = Color.DarkRed };
+    private readonly Label _errors = new() { AutoSize = true, ForeColor = Color.DarkRed, Visible = false };
     private readonly System.Windows.Forms.Timer _tick = new() { Interval = 1000 };
     private readonly Dictionary<Control, Label> _labels = [];
     private DateTime? _offsetFor;
@@ -61,6 +61,7 @@ internal sealed class EditorForm : Form
         _time.Width = LogicalToDeviceUnits(120);
         foreach (var n in new[] { _days, _hours, _minutes }) n.Width = LogicalToDeviceUnits(60);
         var dayNames = CultureInfo.CurrentCulture.DateTimeFormat;
+        var dayRow = new FlowLayoutPanel { AutoSize = true, Margin = Padding.Empty, WrapContents = false };
         foreach (var day in Formatting.WeekOrder())
         {
             var box = new CheckBox
@@ -74,8 +75,13 @@ internal sealed class EditorForm : Form
             };
             box.CheckedChanged += (_, _) => UpdatePreview();
             _dayBoxes.Add(box);
-            _dayPanel.Controls.Add(box);
+            dayRow.Controls.Add(box);
         }
+        var presets = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, LogicalToDeviceUnits(2), 0, 0), WrapContents = false };
+        presets.Controls.AddRange([
+            DayPreset("Week&days", [DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday]),
+            DayPreset("Weeke&nd", [DayOfWeek.Saturday, DayOfWeek.Sunday])]);
+        _dayPanel.Controls.AddRange([dayRow, presets]);
         _offset.Width = wide;
         _preview.MaximumSize = new Size(wide, 0);
         _errors.MaximumSize = new Size(wide, 0);
@@ -85,7 +91,7 @@ internal sealed class EditorForm : Form
             _hours, new Label { Text = "hours", AutoSize = true, Margin = new Padding(3, 6, 9, 0) },
             _minutes, new Label { Text = "minutes", AutoSize = true, Margin = new Padding(3, 6, 3, 0) }]);
 
-        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, Padding = new Padding(10) };
+        var grid = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, RowCount = 0, Padding = new Padding(10) };
         AddRow(grid, "&Title:", _title);
         AddRow(grid, "N&ote:", _note);
         AddRow(grid, "&When:", _kind);
@@ -96,13 +102,14 @@ internal sealed class EditorForm : Form
         AddRow(grid, "Which &one:", _offset);
         AddRow(grid, "", _preview);
         AddRow(grid, "", _errors);
+        _labels[_errors].Visible = false;
 
         var ok = new Button { Text = existing is null ? "Create" : "Save", AutoSize = true };
         ok.Click += (_, _) => Accept();
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var buttons = new FlowLayoutPanel { FlowDirection = FlowDirection.RightToLeft, AutoSize = true, Dock = DockStyle.Fill };
         buttons.Controls.AddRange([cancel, ok]);
-        grid.Controls.Add(buttons);
+        grid.Controls.Add(buttons, 0, grid.RowCount++);
         grid.SetColumnSpan(buttons, 2);
         Controls.Add(grid);
         AcceptButton = ok;
@@ -131,9 +138,11 @@ internal sealed class EditorForm : Form
 
     private void AddRow(TableLayoutPanel grid, string label, Control control)
     {
+        // Explicit cells: auto-placement skips hidden controls, so rows shown later would land in the wrong cells.
+        var row = grid.RowCount++;
         var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Top, Margin = new Padding(3, 7, 6, 3) };
-        grid.Controls.Add(l);
-        grid.Controls.Add(control);
+        grid.Controls.Add(l, 0, row);
+        grid.Controls.Add(control, 1, row);
         _labels[control] = l;
     }
 
@@ -177,6 +186,19 @@ internal sealed class EditorForm : Form
         SetRowVisible(_labels.Keys.OfType<FlowLayoutPanel>().First(), kind == Kind.After);
         SetRowVisible(_dayPanel, kind == Kind.Days);
         UpdatePreview();
+    }
+
+    private Button DayPreset(string text, DayOfWeek[] days)
+    {
+        var button = new Button { Text = text, AutoSize = true, Margin = new Padding(0, 0, LogicalToDeviceUnits(6), 0) };
+        button.Click += (_, _) => SetCheckedDays(days);
+        return button;
+    }
+
+    private void ShowErrors(string? text)
+    {
+        _errors.Text = text ?? "";
+        SetRowVisible(_errors, !string.IsNullOrEmpty(text));
     }
 
     private void SetCheckedDays(IReadOnlyCollection<DayOfWeek> days)
@@ -281,14 +303,14 @@ internal sealed class EditorForm : Form
         var schedule = BuildSchedule(out var problem);
         if (schedule is null)
         {
-            _errors.Text = problem;
+            ShowErrors(problem);
             return;
         }
         var draft = new ReminderDraft(_title.Text, string.IsNullOrWhiteSpace(_note.Text) ? null : _note.Text, schedule);
         var errors = ReminderRules.Validate(draft, _service.UtcNow);
         if (errors.Count > 0)
         {
-            _errors.Text = string.Join(Environment.NewLine, errors);
+            ShowErrors(string.Join(Environment.NewLine, errors));
             if (string.IsNullOrWhiteSpace(_title.Text)) _title.Focus();
             return;
         }
