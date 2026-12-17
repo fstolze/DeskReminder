@@ -1,6 +1,6 @@
 name: Release
 
-# Pushing a version tag (for example v0.1.0) builds, tests and packages DeskReminder, then creates a
+# Pushing a version tag (for example v1.0.0) builds, tests and packages DeskReminder, then creates a
 # DRAFT GitHub release with the zip and checksums attached. Nothing is public until someone reviews the
 # draft and clicks "Publish release" on GitHub (and, while the repository is private, only people with
 # access can see it even then).

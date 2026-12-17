@@ -51,11 +51,11 @@ This runs the tests, then writes `artifacts/release/DeskReminder-<version>-win-x
 3. **Tag the release and push the tag**, for example:
 
    ```powershell
-   git tag v0.1.0
+   git tag v1.0.0
    ```
 
    ```powershell
-   git push origin v0.1.0
+   git push origin v1.0.0
    ```
 
 4. **Review the draft.** `.github/workflows/release.yml` checks that the tag matches the project version and that the changelog section is dated, then builds, tests and packages. It creates a **draft** GitHub release with the zip, the checksums and notes taken from the changelog. Versions with a suffix, such as `0.2.0-beta.1`, are marked as pre-releases.

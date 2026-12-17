@@ -13,7 +13,7 @@ DeskReminder is a single portable program, `DeskReminder.exe`. It needs no insta
 2. **Check the download** (recommended). In PowerShell, in the folder with the zip, run the command below and compare the result with the zip's line in `SHA256SUMS.txt`. They must match exactly.
 
    ```powershell
-   (Get-FileHash .\DeskReminder-0.1.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+   (Get-FileHash .\DeskReminder-1.0.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
    ```
 
 3. **Unzip it to a folder you'll keep**, for example `%LOCALAPPDATA%\Programs\DeskReminder`. Avoid Downloads or the Desktop, because Start with Windows stops working if you later move or delete the program.

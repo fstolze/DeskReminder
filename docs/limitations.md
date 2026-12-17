@@ -1,6 +1,6 @@
 # Known limitations
 
-DeskReminder 0.1.0. Read this before relying on DeskReminder for anything important.
+DeskReminder 1.0. Read this before relying on DeskReminder for anything important.
 
 ## When reminders can appear
 

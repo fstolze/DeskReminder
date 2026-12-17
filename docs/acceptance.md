@@ -1,6 +1,6 @@
 # Release acceptance
 
-Tracks the release acceptance matrix from [specification §6](specification.md#release-acceptance-matrix) for version 0.1.0. A release needs every P0 row to pass. "Automated" means covered by the test suite (`dotnet test`, which also runs in CI). "Manual" means a person has to do it on a real PC.
+Tracks the release acceptance matrix from [specification §6](specification.md#release-acceptance-matrix) for version 1.0.0. A release needs every P0 row to pass. "Automated" means covered by the test suite (`dotnet test`, which also runs in CI). "Manual" means a person has to do it on a real PC.
 
 **Overall status: not ready.** The automated parts pass. The A-09 measurements pass, except memory with the list open (153 MB against a 100 MB target), which the user accepted. The user checked the redesigned popup over Citrix during development (see [checked during the redesign](#checked-during-the-redesign)). The full manual checks still need to be run on the release package.
 

@@ -2,9 +2,9 @@
 
 All notable changes to DeskReminder are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [1.0.0] - 2026-12-16
 
-First release candidate: the MVP from the [specification](docs/specification.md) (P0 scope).
+First release: everything in the P0 scope of the [specification](docs/specification.md), with a redesigned look.
 
 ### Added
 
@@ -22,7 +22,8 @@ First release candidate: the MVP from the [specification](docs/specification.md)
   - Can appear on the active window's monitor, the primary monitor, or all monitors.
   - Optional compatibility mode that re-asserts the on-top position shortly after showing.
 - **Reminder list.** Reminders grouped by when they're next due (showing now, today, tomorrow, later, done, paused), with search, the next time and how long until it, and times under an hour highlighted. Follows the Windows light or dark setting. Keyboard: Enter edits, Delete deletes, Ctrl+N creates, Ctrl+F searches.
-- **Messages** in the same style as the windows, with buttons that say what they do (for example **Delete** and **Cancel**, or **Exit** and **Keep running**); for risky actions the safe choice is the default., the on-top compatibility option, Start with Windows (with its real status) and the diagnostic log, plus a test popup and shortcuts to the log and data folders. The list, editor, settings, messages and tray menu use neutral Windows 11 styling with your Windows accent color. **Appearance** settings choose the theme (match Windows, light or dark) and the accent color (Windows accent color or DeskReminder amber); popups keep their bright yellow.
+- **Messages** in the same style as the windows, with buttons that say what they do (for example **Delete** and **Cancel**, or **Exit** and **Keep running**); for risky actions the safe choice is the default.
+- **Settings** for where popups appear, the on-top compatibility option, Start with Windows (with its real status) and the diagnostic log, plus a test popup and shortcuts to the log and data folders. The list, editor, settings, messages and tray menu use neutral Windows 11 styling with your Windows accent color. **Appearance** settings choose the theme (match Windows, light or dark) and the accent color (Windows accent color or DeskReminder amber); popups keep their bright yellow.
 - **Missed reminders.** Reminders missed while the PC was off, asleep, locked or not running appear when you're back, marked overdue. Missed repeats of the same reminder are combined into one alert with a count.
 - **Daylight saving and time zones.** DST changes are handled. Repeating reminders stay tied to the time zone they were created in.
 - **Reliable storage.** Each change is saved before it's shown. A backup copy is kept, damaged files are set aside, and both files being unreadable stops startup instead of silently starting empty.
