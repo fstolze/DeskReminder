@@ -1,113 +1,93 @@
 # DeskReminder
 
-A small Windows tray app for reminders that you can't miss. At the due time, a popup appears on top of whatever you're working in, including a full-screen Citrix Workspace session. It stays until you snooze it or mark it done, and never takes your keyboard focus.
+**Reminders you can't miss, even in full-screen Citrix.**
 
-DeskReminder runs entirely on your PC. It needs no account, no internet connection and no administrator rights, and it doesn't rely on Windows notifications or on anything installed inside a remote session.
+DeskReminder is a small Windows app that lives in your notification area. When a reminder is due, a bright popup appears on top of whatever you're working in, including a full-screen Citrix Workspace session. It doesn't steal your keyboard, so your typing keeps going where you meant it to. It stays until you snooze it or mark it done.
 
-> **Status:** version 0.1.0 is feature-complete but not released yet. The automated checks pass; the hands-on release checks are still to be done ([acceptance status](docs/acceptance.md)).
+<p align="center"><img src="docs/images/popup.png" alt="A DeskReminder popup with four reminders: an overdue one shown in full with snooze buttons and Done, and three more as compact rows" width="420"></p>
 
-## Features
+Everything stays on your PC: no account, no internet connection, no administrator rights.
 
-- **Flexible reminders.** Once at a date and time, after a countdown, or repeating on the days of the week you pick (for example Monday, Wednesday and Friday, or every day). The editor shows when a reminder will next appear before you save it.
-- **Popups you notice, but that don't interrupt.** They stay on top of other windows, including full-screen apps, without taking your keyboard focus, so your typing goes where you meant it to go.
-- **Nothing silently disappears.** Each reminder stays until you choose **Snooze** (5, 10, 15, 30 or 60 minutes) or **Done**. Closing the popup doesn't dismiss anything, and several due reminders share one popup.
-- **Your choice of monitor.** Popups can appear on the monitor you're working on, the primary monitor, or all monitors.
-- **Catches up after breaks.** Reminders missed while the PC was asleep, locked or off appear when you're back, marked overdue. A repeating reminder missed several times shows once, with a count.
-- **Gets daylight saving right.** Repeating reminders keep their wall-clock time across DST changes and stay tied to the time zone they were created in.
-- **Careful with your data.** Every change is saved before it's shown, with a backup copy and recovery from damaged files.
+## What it does
 
-## Install
+- **Popups you can't miss, that don't interrupt.** They appear on top of every window, including full-screen apps and Citrix, without taking keyboard focus.
+- **Nothing slips away.** A reminder stays until you choose **Snooze** or **Done**; closing the popup doesn't dismiss it. When several are due, they share one popup, with the most urgent one in front.
+- **Easy to set up.** Once at a date and time, after a countdown, or repeating on the days you pick. Quick picks fill in common times, and you can type times the way you think of them: "930", "2:15 PM" or "9p".
+- **Catches up after breaks.** Reminders missed while your PC was asleep, locked or off appear when you're back, marked overdue.
+- **Gets daylight saving right.** Repeating reminders keep their time across clock changes.
+- **Fits your Windows.** Light or dark, with your Windows accent color.
 
-Download `DeskReminder-<version>-win-x64.zip` from the repository's **Releases** page, unzip it to a folder you'll keep, and run `DeskReminder.exe`. It's a single portable program that needs no .NET installation. The program isn't code-signed, so Windows SmartScreen may warn before the first run.
+## Get started
 
-The [install guide](docs/install.md) covers checking the download, first steps, updating and uninstalling.
+1. **Download** `DeskReminder-<version>-win-x64.zip` from this repository's **Releases** page.
+2. **Unzip it** to a folder you'll keep, for example `Documents\DeskReminder`, and run `DeskReminder.exe`. Nothing else needs installing. Windows may show a SmartScreen warning the first time, because the program isn't code-signed.
+3. **Look for the clock** in the notification area next to the time. It may be hidden under the **^** arrow; drag it onto the taskbar to keep it in view.
+4. **Check that popups work for you.** Right-click the clock, choose **Test popup in 15 seconds**, and switch to the app you normally work in, for example full-screen Citrix. Keep typing: the popup should appear on top without interrupting you.
+5. **Start with Windows:** turn it on in **Settings**, so your reminders run whenever you're signed in.
 
-To run it from source instead, see [Development](#development).
+The [install guide](docs/install.md) also covers checking the download, updating and uninstalling.
 
 ## Using DeskReminder
 
-- **The tray icon** (an amber clock) is the app's home. Double-click it to open the reminder list, or right-click it for **Upcoming reminders**, **New reminder**, **Settings**, **Test popup** and **Exit**. Closing the list keeps DeskReminder running in the tray; only **Exit** stops reminders.
-- **Settings** choose where popups appear, the theme (match Windows, light or dark) and accent color, and turn on **Start with Windows**. If popups get hidden behind a full-screen app such as Citrix, turn on **Re-assert the on-top position**.
-- **Test popup** shows a popup 15 seconds later, so you can switch to your usual work and check that popups appear the way you want.
+### Your reminders
 
-DeskReminder also has a few [command-line options](docs/install.md#command-line-options), for example to start hidden in the tray.
+Double-click the clock to open your reminders. They're grouped by when they're next due, and anything coming up within the hour is highlighted. Search finds reminders by title or note.
 
-Before relying on DeskReminder for anything important, read the [known limitations](docs/limitations.md). In particular, the PC must be on, awake and signed in with DeskReminder running, and no window can be guaranteed to stay above every other.
+<p align="center"><img src="docs/images/list.png" alt="The reminder list in dark mode, with reminders grouped under Today, Tomorrow and Later" width="640"></p>
 
-## Data and privacy
+Double-click a reminder (or press Enter) to edit it. Use its **⋯** button or right-click it to pause, resume or delete it. Closing the window keeps DeskReminder running in the background.
 
-- **Reminders and settings** are stored only in `%LOCALAPPDATA%\DeskReminder\state.json`, with the previous good version in `state.backup.json`. If the main file is damaged, DeskReminder restores the backup and keeps the damaged file aside. If both are damaged, it changes nothing and tells you, so it never quietly starts over empty.
-- **The diagnostic log** is off by default. When turned on, it's limited to 7 files of 1 MB and never includes reminder titles or notes.
+### Creating a reminder
+
+Choose **New reminder** (or press Ctrl+N), give it a title and, if you like, a note. Then pick when it should appear:
+
+- **Once:** a date and time.
+- **Countdown:** in so many days, hours and minutes, for example "in 15 minutes".
+- **Repeat:** on the days of the week you tick, with shortcuts for weekdays, weekends or every day.
+
+Before you save, the editor shows exactly when the reminder will next appear.
+
+<p align="center"><img src="docs/images/editor.png" alt="The reminder editor set to repeat on Monday, Wednesday and Friday at 6:30 PM" width="420"></p>
+
+### When a reminder is due
+
+- **Snooze** with one click (5 minutes, 15 minutes or 1 hour), or choose **More** for other times. **Snooze all** pushes back every reminder in the popup at once.
+- **Done** finishes that reminder. A repeating one carries on as scheduled.
+- **Several reminders** share one popup: the most urgent in full, the others as rows you can click to open.
+- **Move the popup** by dragging its top row.
+- A reminder turns red as **overdue** once it has waited more than 5 minutes.
+
+### The tray menu and settings
+
+<img src="docs/images/tray-menu.png" alt="The tray menu: Upcoming reminders, New reminder, Settings, Test popup in 15 seconds, and Exit" width="220" align="right">
+
+Right-click the clock for the menu. **Exit** stops DeskReminder and asks first, because reminders won't appear until you start it again.
+
+In **Settings** you can choose:
+
+- **Popups:** which monitor they appear on (the one you're working on, the primary one, or all of them).
+- **Appearance:** light, dark or matching Windows, and the accent color.
+- **Startup:** start DeskReminder when you sign in.
+- **Diagnostics:** an optional log for troubleshooting, which never contains your reminder text.
+
+If popups ever get hidden behind a full-screen app, turn on **Re-assert the on-top position** in Settings.
+
+<br clear="right">
+
+## Good to know
+
+- **Your PC needs to be on, awake and signed in** with DeskReminder running for reminders to appear. Anything missed while it wasn't is shown when you're back.
+- **No window can be guaranteed to stay above every other.** DeskReminder works hard to stay on top, and it has been tested over full-screen Citrix. The [known limitations](docs/limitations.md) explain the edge cases.
+- **Your data stays on your PC,** in `%LOCALAPPDATA%\DeskReminder`. Every change is saved straight away, with a backup copy. If the file is ever damaged, DeskReminder restores the backup rather than starting over empty.
 - **DeskReminder makes no network connections** and sends no data anywhere.
 
-## Documentation
+## More information
 
-- [Install, update and uninstall](docs/install.md)
+- [Install, update and uninstall](docs/install.md), including [command-line options](docs/install.md#command-line-options)
 - [Known limitations](docs/limitations.md)
 - [Changelog](CHANGELOG.md)
-- [Release acceptance status](docs/acceptance.md)
-- [Product and technical specification](docs/specification.md)
-
-## Development
-
-### Build and test
-
-You need Windows 10 or 11 (x64) and the .NET 10 SDK; the exact SDK version is pinned in `global.json`, and NuGet package versions in the `packages.lock.json` files.
-
-```powershell
-dotnet build
-```
-
-```powershell
-dotnet test
-```
-
-```powershell
-dotnet run --project src/DeskReminder.Windows
-```
-
-To try changes without touching your own reminders, add `-- --data-dir <folder>`. That runs a separate copy with its own data and settings, alongside your normal one.
-
-### Repository layout
-
-| Path | Contents |
-|---|---|
-| `src/DeskReminder.Core` | Reminder model, recurrence and DST rules, alert states and scheduling policy. No UI or Windows dependencies; the clock is injected, so time-based behavior is fully testable. |
-| `src/DeskReminder.Infrastructure` | JSON storage with atomic writes and backup recovery, Start with Windows registration, the diagnostic log, and `ReminderService`, the app's single update loop (saves before showing, handles lock, resume and clock changes). |
-| `src/DeskReminder.Windows` | The tray app, `DeskReminder.exe`: the tray icon (a WinForms NotifyIcon, as WPF has none), single instance, Windows events, and wiring for the WPF windows. |
-| `src/DeskReminder.Ui` | All of the user interface in WPF: the alert popup, the reminder list, the editor, settings, messages and the tray menu. |
-| `tests/DeskReminder.Tests` | Unit and integration tests for Core and Infrastructure, and the view logic of the WPF windows. |
-| `scripts/` | Release packaging and release-notes scripts. |
-| `poc/DeskReminder.Poc`, `poc/DeskReminder.WpfPoc` | The prototypes that tested popup behavior over Citrix, first in WinForms, then in WPF. They aren't part of the app. |
-
-### Packaging
-
-```powershell
-./scripts/publish-release.ps1
-```
-
-This runs the tests, then writes `artifacts/release/DeskReminder-<version>-win-x64.zip` and `SHA256SUMS.txt`. The zip holds the self-contained `DeskReminder.exe` (about 111 MB) and the install guide, limitations, changelog and license. Building the same commit again produces an identical exe. The script only writes local files.
-
-### Continuous integration
-
-`.github/workflows/ci.yml` runs on every push to `main` and every pull request: a locked restore, a Release build with warnings treated as errors, the tests, and the release package. The package is kept for 14 days as a build artifact that only people with access to the repository can download.
-
-### Releasing
-
-1. **Run the hands-on checks** in [docs/acceptance.md](docs/acceptance.md) and record the results.
-2. **Set the version** in `src/DeskReminder.Windows/DeskReminder.Windows.csproj`, and in `CHANGELOG.md` replace `Unreleased` with the release date (`YYYY-MM-DD`). Commit and push.
-3. **Tag the release and push the tag**, for example:
-
-   ```powershell
-   git tag v0.1.0
-   ```
-
-   ```powershell
-   git push origin v0.1.0
-   ```
-
-4. **Review the draft.** `.github/workflows/release.yml` checks that the tag matches the project version and that the changelog section is dated, then builds, tests and packages. It creates a **draft** GitHub release with the zip, the checksums and notes taken from the changelog. Versions with a suffix, such as `0.2.0-beta.1`, are marked as pre-releases.
-5. **Publish it** by opening the draft on GitHub, checking it and clicking **Publish release**. While the repository is private, only people with access to it can see or download the release.
+- [Development](docs/development.md): building from source, the code layout, packaging and releasing
+- [Release acceptance checks](docs/acceptance.md) and the [product specification](docs/specification.md)
 
 ## License
 
